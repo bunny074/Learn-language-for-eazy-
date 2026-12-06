@@ -267,7 +267,7 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
       <button class="btn ghost block" id="gotoPlace">🎯 حدّد مستواي (6 أسئلة)</button>
       <div class="card" id="gday"></div>
       <button class="btn ghost block" id="gotoDict">📘 القاموس: ابحث عن كلمات وجمل أو ولّدها</button>
-      <button class="btn block" id="gotoGram">📖 شرح قواعد كتب سيجونغ</button>
+      <button class="btn block" id="gotoGram">📖 شرح القواعد</button>
       <h4 style="margin:4px 2px">ابدأ محادثة في موقف</h4>
       <div class="grid" id="scs"></div>
       <button class="btn ghost block hidden" id="resume">متابعة المحادثة الحالية</button>
@@ -304,14 +304,14 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
     </section>
     <section class="screen" id="s-gram">
       <h3 style="margin:0">📖 شرح القواعد</h3>
-      <div class="sub">للمذاكرة من كتب معهد سيجونغ: اكتب القاعدة كما في الكتاب أو الصق جملة منه، وسأشرحها لك خطوة بخطوة</div>
+      <div class="sub">اكتب أي قاعدة أو الصق جملة سمعتها في فيلم أو شات، وسأشرحها لك خطوة بخطوة</div>
       <div class="seg" id="gseg">
         <button data-m="explain" class="on">شرح قاعدة</button>
         <button data-m="analyze">تحليل جملة</button>
         <button data-m="notes">دفتري</button>
       </div>
       <div id="g-explain">
-        <div class="sub">رقم كتاب سيجونغ الذي تذاكر منه:</div>
+        <div class="sub">مستواك في القواعد:</div>
         <div class="chips" id="glv"></div>
         <input id="ginp" dir="auto" placeholder="مثال: -(으)ㄹ 거예요  أو  -아/어서">
         <label class="btn ghost block" style="text-align:center;cursor:pointer">📷 صوّر صفحة القواعد من الكتاب<input type="file" accept="image/*" capture="environment" id="gcam" hidden></label>
@@ -334,6 +334,7 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
       <div id="gout"></div>
       <div class="sub">⚠️ الشرح مولَّد بالذكاء الاصطناعي وليس نصاً من الكتاب نفسه، فقارنه دائماً بكتابك ومدرّسك.</div>
     </section>
+    <section class="screen" id="s-slang"></section>
     <section class="screen" id="s-prac"></section>
     <section class="screen" id="s-abc"></section>
     <section class="screen" id="s-dict"></section>
@@ -355,6 +356,7 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
     <button data-go="chat">💬<small>محادثة</small></button>
     <button data-go="review">🔁<small>المراجعة</small></button>
     <button data-go="gram">📖<small>قواعد</small></button>
+    <button data-go="slang">🗣️<small>عامية</small></button>
     <button data-go="prac">🏋️<small>تمارين</small></button>
     <button data-go="abc">✍️<small>حروف</small></button>
     <button data-go="dict">📘<small>قاموس</small></button>
@@ -369,25 +371,30 @@ body[data-tl="ja"] .ko,body[data-tl="ja"] .gh,body[data-tl="ja"] .gk{font-family
   <div id="setBE"></div>
   <div id="setLangs"></div>
   <div id="setExtra"></div>
-  <label for="apiKey">مفتاح Groq API</label>
-  <input id="apiKey" type="password" placeholder="gsk_..." autocomplete="off">
-  <label for="apiModel">موديل النصوص</label>
-  <input id="apiModel" type="text" list="mList" placeholder="تلقائي (اتركه فارغاً)">
-  <label for="apiVModel">موديل الصور (لتصوير صفحة الكتاب)</label>
-  <input id="apiVModel" type="text" list="mList" placeholder="تلقائي (اتركه فارغاً)">
-  <datalist id="mList"></datalist>
-  <div class="note">المفتاح يُحفظ في متصفحك فقط ولا يُرسل إلا إلى api.groq.com. الموديلات تُختار تلقائياً من المتاحة على حسابك، وعند وصول موديل للحد اليومي ينتقل التطبيق تلقائياً لموديل آخر. اتركها فارغة إلا لو أردت موديلاً معيّناً. الميكروفون يحتاج Chrome ويستخدم هذا المفتاح للتعرّف على الصوت.</div>
-  <div id="setMsg"></div>
   <div class="acts">
-    <button class="btn" id="setSave">💾 حفظ إعدادات Groq</button>
-    <button class="btn ghost" id="setModels">جلب الموديلات</button>
-    <button class="btn ghost" id="setDel">حذف المفتاح</button>
     <button class="btn ghost" id="setOut">🚪 تسجيل الخروج</button>
     <button class="btn ghost" id="setClose">إغلاق</button>
   </div>
 </div></div>
 <script>
 let LG={id:"ko",map:[]},RAW=false,NAT="ar",DICT={},DK=[],DL={};
+/* ===== الإعدادات وشاشة اللغات: تتبع لغة الواجهة المختارة (ثابتة بلا ذكاء اصطناعي) ===== */
+var SK=["⚙️ الإعدادات", "الإعدادات", "🚪 تسجيل الخروج", "إغلاق", "☁️ خادم الذكاء الاصطناعي (يُدخل مرة واحدة)", "المفتاح العام (publishable / anon)", "✅ الخادم مربوط.", "غير مربوط بعد. اتبع خطوات ملف SETUP.md.", "💾 حفظ", "🔌 اختبار الاتصال", "✅ تم الحفظ", "⚠️ أدخل الرابط والمفتاح أولاً", "جارٍ الاختبار...", "المفتاح العام غير مقبول عند البوابة: عطّل Verify JWT للدالة (انظر SETUP.md)", "الدالة غير موجودة: تأكد أن اسمها ai-proxy وأنها منشورة", "المفتاح غير مسموح (APP_KEYS)", "✅ الاتصال سليم (المزوّد: ", "⚠️ فشل الاتصال (", "⚠️ العنوان موجود لكن Supabase ردّ بدون CORS. غالباً: الدالة غير منشورة باسم ai-proxy، أو Verify JWT ما زال مفعّلاً. افتح رابط الدالة في المتصفح لترى الرد (انظر SETUP.md).", "⚠️ لا يمكن الوصول لعنوان المشروع: تحقق من الرابط ومن الإنترنت.", "🌍 لغاتي ومستواي", "الحالية", "🗑️ إزالة", "➖ إخفاء", "➕ إضافة لغة", "🌐 تغيير اللغة", "💾 حفظ اللغات والمستوى", "⚠️ التغييرات لم تُحفظ بعد.", "أضفت كل اللغات المتاحة.", "✅ تم حفظ اللغات والمستوى", "💾 النسخ الاحتياطي", "📤 تصدير", "📥 استيراد", "🗣️ أسلوب الكلام", "🗣️ عامية واقعية (افتراضي)", "📘 رسمي / كتابي", "العامية: الدروس والمحادثة والجمل بلغة الناس الحقيقية (اختصارات الشات وكلام الأفلام والشارع).", "⏰ تذكير التمرين اليومي", "مفعّل", "غير مفعّل", "التذكير يعمل أثناء فتح التطبيق أو تشغيله في الخلفية.", "📲 تثبيت التطبيق على الهاتف", "🌐 لغة الواجهة (لغتك)", "🌍 اختر اللغة التي تريد التدرّب عليها", "لكل لغة معلّم وتقدّم خاص بها، ويمكنك التبديل في أي وقت.", "➕ لغات أخرى قريباً"],SI={};SK.forEach((k,i)=>{SI[k]=i;});
+var SV={"en": ["⚙️ Settings", "Settings", "🚪 Log out", "Close", "☁️ AI server (enter once)", "Public key (publishable / anon)", "✅ Server connected.", "Not connected yet. Follow the steps in SETUP.md.", "💾 Save", "🔌 Test connection", "✅ Saved", "⚠️ Enter the URL and key first", "Testing...", "The public key was rejected by the gateway: disable Verify JWT for the function (see SETUP.md)", "Function not found: make sure it is named ai-proxy and is deployed", "Key not allowed (APP_KEYS)", "✅ Connection OK (provider: ", "⚠️ Connection failed (", "⚠️ The address exists but Supabase replied without CORS. Likely: the function is not deployed as ai-proxy, or Verify JWT is still on. Open the function URL in the browser to see the reply (see SETUP.md).", "⚠️ Cannot reach the project address: check the URL and your internet.", "🌍 My languages & level", "Current", "🗑️ Remove", "➖ Hide", "➕ Add language", "🌐 Change language", "💾 Save languages & level", "⚠️ Changes not saved yet.", "You've added all available languages.", "✅ Languages and level saved", "💾 Backup", "📤 Export", "📥 Import", "🗣️ Speaking style", "🗣️ Real-life colloquial (default)", "📘 Formal / written", "Colloquial: lessons, chat and sentences in the language real people use (chat abbreviations, movie and street talk).", "⏰ Daily practice reminder", "On", "Off", "The reminder works while the app is open or running in the background.", "📲 Install the app on your phone", "🌐 Interface language (your language)", "🌍 Choose the language you want to practice", "Each language has its own tutor and progress, and you can switch at any time.", "➕ More languages coming soon"], "ko": ["⚙️ 설정", "설정", "🚪 로그아웃", "닫기", "☁️ AI 서버 (한 번만 입력)", "공개 키 (publishable / anon)", "✅ 서버에 연결되었습니다.", "아직 연결되지 않았습니다. SETUP.md 파일의 단계를 따르세요.", "💾 저장", "🔌 연결 테스트", "✅ 저장되었습니다", "⚠️ 먼저 URL과 키를 입력하세요", "테스트 중...", "게이트웨이에서 공개 키가 거부되었습니다: 함수의 Verify JWT를 끄세요 (SETUP.md 참고)", "함수를 찾을 수 없습니다: 이름이 ai-proxy이고 배포되어 있는지 확인하세요", "허용되지 않는 키입니다 (APP_KEYS)", "✅ 연결 정상 (제공자: ", "⚠️ 연결 실패 (", "⚠️ 주소는 있지만 Supabase가 CORS 없이 응답했습니다. 대개 함수가 ai-proxy 이름으로 배포되지 않았거나 Verify JWT가 아직 켜져 있습니다. 브라우저에서 함수 링크를 열어 응답을 확인하세요 (SETUP.md 참고).", "⚠️ 프로젝트 주소에 접속할 수 없습니다: 링크와 인터넷 연결을 확인하세요.", "🌍 내 언어와 레벨", "현재", "🗑️ 삭제", "➖ 숨기기", "➕ 언어 추가", "🌐 언어 변경", "💾 언어와 레벨 저장", "⚠️ 변경 사항이 아직 저장되지 않았습니다.", "사용 가능한 언어를 모두 추가했습니다.", "✅ 언어와 레벨이 저장되었습니다", "💾 백업", "📤 내보내기", "📥 가져오기", "🗣️ 말투 스타일", "🗣️ 실제 구어체 (기본)", "📘 격식체 / 문어체", "구어체: 수업, 대화, 문장을 실제 사람들이 쓰는 말로 (채팅 줄임말, 영화·길거리 말투).", "⏰ 매일 연습 알림", "켜짐", "꺼짐", "알림은 앱이 열려 있거나 백그라운드에서 실행 중일 때 작동합니다.", "📲 휴대폰에 앱 설치", "🌐 인터페이스 언어 (내 언어)", "🌍 연습할 언어를 선택하세요", "언어마다 전담 선생님과 별도의 진도가 있으며, 언제든지 바꿀 수 있습니다.", "➕ 다른 언어도 곧 추가됩니다"], "es": ["⚙️ Ajustes", "Ajustes", "🚪 Cerrar sesión", "Cerrar", "☁️ Servidor de IA (se introduce una vez)", "Clave pública (publishable / anon)", "✅ Servidor conectado.", "Aún no está conectado. Sigue los pasos del archivo SETUP.md.", "💾 Guardar", "🔌 Probar conexión", "✅ Guardado", "⚠️ Introduce primero la URL y la clave", "Probando...", "La puerta de enlace rechazó la clave pública: desactiva Verify JWT en la función (ver SETUP.md)", "Función no encontrada: comprueba que se llama ai-proxy y está publicada", "Clave no permitida (APP_KEYS)", "✅ Conexión correcta (proveedor: ", "⚠️ Falló la conexión (", "⚠️ La dirección existe, pero Supabase respondió sin CORS. Lo más probable: la función no está publicada como ai-proxy, o Verify JWT sigue activado. Abre el enlace de la función en el navegador para ver la respuesta (ver SETUP.md).", "⚠️ No se puede acceder a la dirección del proyecto: revisa el enlace y tu conexión a internet.", "🌍 Mis idiomas y nivel", "Actual", "🗑️ Quitar", "➖ Ocultar", "➕ Añadir idioma", "🌐 Cambiar idioma", "💾 Guardar idiomas y nivel", "⚠️ Los cambios aún no se han guardado.", "Ya has añadido todos los idiomas disponibles.", "✅ Idiomas y nivel guardados", "💾 Copia de seguridad", "📤 Exportar", "📥 Importar", "🗣️ Estilo de habla", "🗣️ Coloquial real (predeterminado)", "📘 Formal / escrito", "Coloquial: lecciones, chat y frases con el lenguaje que usa la gente de verdad (abreviaturas de chat, habla de películas y de la calle).", "⏰ Recordatorio de práctica diaria", "Activado", "Desactivado", "El recordatorio funciona mientras la app está abierta o en segundo plano.", "📲 Instalar la app en el móvil", "🌐 Idioma de la interfaz (tu idioma)", "🌍 Elige el idioma que quieres practicar", "Cada idioma tiene su propio profesor y progreso, y puedes cambiar en cualquier momento.", "➕ Más idiomas próximamente"], "fr": ["⚙️ Paramètres", "Paramètres", "🚪 Se déconnecter", "Fermer", "☁️ Serveur d'IA (à saisir une seule fois)", "Clé publique (publishable / anon)", "✅ Serveur connecté.", "Pas encore connecté. Suivez les étapes du fichier SETUP.md.", "💾 Enregistrer", "🔌 Tester la connexion", "✅ Enregistré", "⚠️ Saisissez d'abord l'URL et la clé", "Test en cours...", "La clé publique est refusée par la passerelle : désactivez Verify JWT pour la fonction (voir SETUP.md)", "Fonction introuvable : vérifiez qu'elle s'appelle ai-proxy et qu'elle est déployée", "Clé non autorisée (APP_KEYS)", "✅ Connexion OK (fournisseur : ", "⚠️ Échec de la connexion (", "⚠️ L'adresse existe mais Supabase a répondu sans CORS. Probablement : la fonction n'est pas déployée sous le nom ai-proxy, ou Verify JWT est toujours activé. Ouvrez le lien de la fonction dans le navigateur pour voir la réponse (voir SETUP.md).", "⚠️ Impossible d'atteindre l'adresse du projet : vérifiez le lien et votre connexion internet.", "🌍 Mes langues et mon niveau", "Actuelle", "🗑️ Retirer", "➖ Masquer", "➕ Ajouter une langue", "🌐 Changer de langue", "💾 Enregistrer langues et niveau", "⚠️ Les modifications ne sont pas encore enregistrées.", "Vous avez ajouté toutes les langues disponibles.", "✅ Langues et niveau enregistrés", "💾 Sauvegarde", "📤 Exporter", "📥 Importer", "🗣️ Style de langage", "🗣️ Familier réel (par défaut)", "📘 Formel / écrit", "Familier : leçons, chat et phrases dans la langue que les gens utilisent vraiment (abréviations de chat, langage des films et de la rue).", "⏰ Rappel d'entraînement quotidien", "Activé", "Désactivé", "Le rappel fonctionne quand l'application est ouverte ou en arrière-plan.", "📲 Installer l'application sur le téléphone", "🌐 Langue de l'interface (votre langue)", "🌍 Choisissez la langue à pratiquer", "Chaque langue a son propre professeur et sa propre progression, et vous pouvez changer à tout moment.", "➕ D'autres langues bientôt"], "de": ["⚙️ Einstellungen", "Einstellungen", "🚪 Abmelden", "Schließen", "☁️ KI-Server (einmalig eingeben)", "Öffentlicher Schlüssel (publishable / anon)", "✅ Server verbunden.", "Noch nicht verbunden. Folge den Schritten in der Datei SETUP.md.", "💾 Speichern", "🔌 Verbindung testen", "✅ Gespeichert", "⚠️ Gib zuerst URL und Schlüssel ein", "Test läuft...", "Der öffentliche Schlüssel wurde vom Gateway abgelehnt: Deaktiviere Verify JWT für die Funktion (siehe SETUP.md)", "Funktion nicht gefunden: Stelle sicher, dass sie ai-proxy heißt und veröffentlicht ist", "Schlüssel nicht erlaubt (APP_KEYS)", "✅ Verbindung OK (Anbieter: ", "⚠️ Verbindung fehlgeschlagen (", "⚠️ Die Adresse existiert, aber Supabase antwortete ohne CORS. Wahrscheinlich: Die Funktion ist nicht als ai-proxy veröffentlicht oder Verify JWT ist noch aktiv. Öffne den Funktionslink im Browser, um die Antwort zu sehen (siehe SETUP.md).", "⚠️ Die Projektadresse ist nicht erreichbar: Prüfe den Link und deine Internetverbindung.", "🌍 Meine Sprachen und Niveau", "Aktuell", "🗑️ Entfernen", "➖ Ausblenden", "➕ Sprache hinzufügen", "🌐 Sprache ändern", "💾 Sprachen und Niveau speichern", "⚠️ Änderungen sind noch nicht gespeichert.", "Du hast alle verfügbaren Sprachen hinzugefügt.", "✅ Sprachen und Niveau gespeichert", "💾 Datensicherung", "📤 Exportieren", "📥 Importieren", "🗣️ Sprechstil", "🗣️ Echte Umgangssprache (Standard)", "📘 Formell / schriftlich", "Umgangssprache: Lektionen, Chat und Sätze in der Sprache, die echte Menschen benutzen (Chat-Abkürzungen, Film- und Straßensprache).", "⏰ Tägliche Übungserinnerung", "An", "Aus", "Die Erinnerung funktioniert, solange die App geöffnet ist oder im Hintergrund läuft.", "📲 App auf dem Handy installieren", "🌐 Oberflächensprache (deine Sprache)", "🌍 Wähle die Sprache, die du üben möchtest", "Jede Sprache hat ihren eigenen Lehrer und Fortschritt, und du kannst jederzeit wechseln.", "➕ Weitere Sprachen bald"], "ja": ["⚙️ 設定", "設定", "🚪 ログアウト", "閉じる", "☁️ AIサーバー（一度だけ入力）", "公開キー（publishable / anon）", "✅ サーバーに接続されています。", "まだ接続されていません。SETUP.md の手順に従ってください。", "💾 保存", "🔌 接続テスト", "✅ 保存しました", "⚠️ 先にURLとキーを入力してください", "テスト中...", "ゲートウェイで公開キーが拒否されました：関数の Verify JWT をオフにしてください（SETUP.md 参照）", "関数が見つかりません：名前が ai-proxy で、公開されているか確認してください", "許可されていないキーです（APP_KEYS）", "✅ 接続OK（プロバイダー: ", "⚠️ 接続に失敗しました（", "⚠️ アドレスは存在しますが、Supabase が CORS なしで応答しました。多くの場合、関数が ai-proxy という名前で公開されていないか、Verify JWT がまだオンです。ブラウザで関数のリンクを開いて応答を確認してください（SETUP.md 参照）。", "⚠️ プロジェクトのアドレスにアクセスできません：リンクとインターネット接続を確認してください。", "🌍 マイ言語とレベル", "現在", "🗑️ 削除", "➖ 非表示", "➕ 言語を追加", "🌐 言語を変更", "💾 言語とレベルを保存", "⚠️ 変更はまだ保存されていません。", "利用可能な言語はすべて追加済みです。", "✅ 言語とレベルを保存しました", "💾 バックアップ", "📤 エクスポート", "📥 インポート", "🗣️ 話し方のスタイル", "🗣️ リアルな口語（デフォルト）", "📘 丁寧 / 書き言葉", "口語：レッスン、会話、文章を、実際の人が使う言葉で（チャットの略語、映画やストリートの言葉）。", "⏰ 毎日の練習リマインダー", "オン", "オフ", "リマインダーは、アプリを開いている間かバックグラウンドで動作している間に機能します。", "📲 アプリをスマホにインストール", "🌐 インターフェース言語（あなたの言語）", "🌍 練習したい言語を選んでください", "言語ごとに専用の先生と進捗があり、いつでも切り替えられます。", "➕ 他の言語も近日追加"], "zh": ["⚙️ 设置", "设置", "🚪 退出登录", "关闭", "☁️ AI 服务器（只需输入一次）", "公钥（publishable / anon）", "✅ 服务器已连接。", "尚未连接。请按照 SETUP.md 文件中的步骤操作。", "💾 保存", "🔌 测试连接", "✅ 已保存", "⚠️ 请先输入网址和密钥", "正在测试...", "网关拒绝了公钥：请关闭该函数的 Verify JWT（见 SETUP.md）", "找不到函数：请确认名称为 ai-proxy 且已发布", "密钥不被允许（APP_KEYS）", "✅ 连接正常（提供商：", "⚠️ 连接失败（", "⚠️ 地址存在，但 Supabase 返回的响应没有 CORS。多半是函数没有以 ai-proxy 的名称发布，或 Verify JWT 仍处于开启状态。请在浏览器中打开函数链接查看响应（见 SETUP.md）。", "⚠️ 无法访问项目地址：请检查链接和网络。", "🌍 我的语言和等级", "当前", "🗑️ 移除", "➖ 收起", "➕ 添加语言", "🌐 更换语言", "💾 保存语言和等级", "⚠️ 更改尚未保存。", "你已添加所有可用的语言。", "✅ 语言和等级已保存", "💾 备份", "📤 导出", "📥 导入", "🗣️ 说话风格", "🗣️ 真实口语（默认）", "📘 正式 / 书面", "口语：课程、对话和句子都使用真实的人说的话（聊天缩写、电影和街头用语）。", "⏰ 每日练习提醒", "已开启", "已关闭", "提醒在应用打开或在后台运行时有效。", "📲 在手机上安装应用", "🌐 界面语言（你的语言）", "🌍 选择你想练习的语言", "每种语言都有专属的老师和进度，你可以随时切换。", "➕ 更多语言即将推出"], "ru": ["⚙️ Настройки", "Настройки", "🚪 Выйти", "Закрыть", "☁️ ИИ-сервер (вводится один раз)", "Публичный ключ (publishable / anon)", "✅ Сервер подключён.", "Пока не подключён. Следуйте шагам из файла SETUP.md.", "💾 Сохранить", "🔌 Проверить соединение", "✅ Сохранено", "⚠️ Сначала введите ссылку и ключ", "Проверка...", "Шлюз отклонил публичный ключ: отключите Verify JWT для функции (см. SETUP.md)", "Функция не найдена: убедитесь, что она называется ai-proxy и опубликована", "Ключ не разрешён (APP_KEYS)", "✅ Соединение в порядке (провайдер: ", "⚠️ Не удалось подключиться (", "⚠️ Адрес существует, но Supabase ответил без CORS. Скорее всего, функция не опубликована под именем ai-proxy или Verify JWT всё ещё включён. Откройте ссылку функции в браузере, чтобы увидеть ответ (см. SETUP.md).", "⚠️ Не удаётся открыть адрес проекта: проверьте ссылку и интернет.", "🌍 Мои языки и уровень", "Текущий", "🗑️ Удалить", "➖ Скрыть", "➕ Добавить язык", "🌐 Сменить язык", "💾 Сохранить языки и уровень", "⚠️ Изменения ещё не сохранены.", "Вы добавили все доступные языки.", "✅ Языки и уровень сохранены", "💾 Резервная копия", "📤 Экспорт", "📥 Импорт", "🗣️ Стиль речи", "🗣️ Живая разговорная речь (по умолчанию)", "📘 Формальный / письменный", "Разговорный: уроки, чат и фразы на языке, которым пользуются реальные люди (сокращения из чатов, язык фильмов и улицы).", "⏰ Ежедневное напоминание о практике", "Включено", "Выключено", "Напоминание работает, пока приложение открыто или работает в фоне.", "📲 Установить приложение на телефон", "🌐 Язык интерфейса (ваш язык)", "🌍 Выберите язык, который хотите практиковать", "У каждого языка свой учитель и свой прогресс, переключаться можно в любой момент.", "➕ Скоро появятся другие языки"]};
+var SUBT={"en": "Learn {l} in every way", "ko": "{l}, 모든 면에서 배우세요", "es": "Aprende {l} en todos sus aspectos", "fr": "Apprenez {l} sous tous ses aspects", "de": "Lerne {l} in allen Facetten", "ja": "{l}をあらゆる面から学ぼう", "zh": "全方位学习{l}", "ru": "Изучайте {l} во всех аспектах"};
+var SX=s=>{const i=SI[s];if(i===undefined)return null;return (SV[NAT]||SV.en)[i];};
+var ST=s=>NAT==="ar"?s:(SX(s)??s);
+var tutN=L=>{if(NAT==="ar")return L.tutor;const v=(DICT&&DICT[L.tutor])||L.tutor;return /[\u0600-\u06FF]/.test(v)?L.tutorEn:v;};
+var subT=()=>NAT==="ar"?LG.sub:(SUBT[NAT]||SUBT.en).replace("{l}",LG.name);
+
+/* ===== بقية الواجهة: ترجمات ثابتة للشاشات الرئيسية ===== */
+var CK=["وضع بدون إنترنت — الدروس المحفوظة والتمارين المحلية متاحة", "الذكاء الاصطناعي غير متصل بعد. افتح", "وأدخل رابط الخادم (مرة واحدة فقط)", "مستعدة نتكلم", "هدفك اليوم: 5 رسائل بالكوري", "المستوى", "نطق تلقائي", "أريد التحدث مع الكوريين الآن", "حوارات بالأدوار", "حدّد مستواي (6 أسئلة)", "القاموس: ابحث عن كلمات وجمل أو ولّدها", "شرح القواعد", "ابدأ محادثة في موقف", "متابعة المحادثة الحالية", "دروس الكوري", "أكثر من 200 موضوع في كل جوانب الكوري. اختر موضوعاً، ومينجي تشرحه لك ثم تتدرب معها عليه", "ابحث في المواضيع", "تعارف", "اختبار", "استماع فقط", "عادي", "أعد", "لم أفهم", "ساعدني أرد", "تحدث بصوتك", "اكتب بالكوري أو بالعربي", "إرسال", "اسأل مينجي أي شيء", "تعمّق في أي موضوع كوري", "اكتب سؤالك هنا", "اكتب أي قاعدة أو الصق جملة سمعتها في فيلم أو شات، وسأشرحها لك خطوة بخطوة", "شرح قاعدة", "تحليل جملة", "دفتري", "مستواك في القواعد", "صوّر صفحة القواعد من الكتاب", "اشرح لي القاعدة", "أو صوّر القاعدة من الكتاب وأشرحها لك من الصورة", "صوّر القاعدة", "من المعرض", "قواعد شائعة في هذا المستوى (تقريبية، وقد يختلف ترتيبها في كتابك)", "الصق جملة أو فقرة كورية من الكتاب", "حلّل وافهم", "الشرح مولَّد بالذكاء الاصطناعي وليس نصاً من الكتاب نفسه، فقارنه دائماً بكتابك ومدرّسك", "الرئيسية", "تحدّث", "حوارات", "الدروس", "محادثة", "المراجعة", "قواعد", "عامية", "تمارين", "حروف", "قاموس", "اسأل", "سجلّي", "مراجعة الأخطاء", "بطاقة مستحقة الآن", "لا توجد بطاقات مستحقة الآن", "المحفوظ", "تحدث مع مينجي لتسجيل أخطاء جديدة، وستظهر هنا للمراجعة", "أظهر الشرح", "نسيتها", "تذكرتها", "النقاط (XP)", "أيام متتالية", "رسائل بالكوري", "أخطاء محفوظة", "بطاقات مستحقة", "متوسط الاختبارات", "الجلسات السابقة", "لا توجد جلسات بعد", "الدروس التي درستها", "لم تدرس أي درس بعد", "تصحيح", "استمع للنطق", "تصحيحات", "مبسوطة بتقدمك!", "محتاجة نراجع شوية", "مستعدة نكمل", "اشرحها"],CI={};CK.forEach((k,i)=>{CI[k]=i;});
+var CV={"en": ["Offline mode — saved lessons and local exercises are available", "AI is not connected yet. Open", "and enter the server link (once only).", "Ready to chat", "Today's goal: 5 messages in {L}", "Level", "Auto pronunciation", "I want to talk with {L} speakers now", "Role-play dialogues", "Find my level (6 questions)", "Dictionary: look up words and sentences or generate them", "Grammar explanations", "Start a conversation in a situation", "Continue the current conversation", "{L} lessons", "200+ topics covering every side of {L}. Pick a topic, and {T} explains it, then you practice it together", "Search topics", "Introductions", "Test", "Listen only", "Normal", "Repeat", "I didn't understand", "Help me reply", "Speak with your voice", "Type in {L} or in your language", "Send", "Ask {T} anything", "Go deep into any {L} topic", "Type your question here", "Type any rule or paste a sentence you heard in a movie or chat, and I'll explain it step by step", "Explain a rule", "Analyze a sentence", "My notebook", "Your grammar level", "Photograph the grammar page from the book", "Explain the rule to me", "Or photograph the rule from the book and I'll explain it from the photo", "Photograph the rule", "From gallery", "Common rules at this level (approximate; the order may differ in your book)", "Paste a {L} sentence or paragraph from the book", "Analyze & understand", "The explanation is AI-generated, not text from the book itself, so always compare it with your book and teacher.", "Home", "Speak", "Dialogues", "Lessons", "Chat", "Review", "Grammar", "Slang", "Practice", "Letters", "Dictionary", "Ask", "My log", "Mistake review", "Card due now", "No cards due now", "Saved", "Talk with {T} to log new mistakes; they'll appear here for review", "Show explanation", "Forgot", "Remembered", "Points (XP)", "Days in a row", "Messages in {L}", "Saved mistakes", "Cards due", "Test average", "Previous sessions", "No sessions yet", "Lessons you studied", "You haven't studied any lesson yet", "Correction", "Listen to pronunciation", "Corrections", "Happy with your progress!", "We need to review a bit", "Ready to continue", "Explain it"], "ko": ["오프라인 모드 — 저장된 수업과 로컬 연습을 사용할 수 있습니다", "AI가 아직 연결되지 않았습니다. 열기:", "그리고 서버 링크를 입력하세요 (한 번만).", "대화할 준비 완료", "오늘의 목표: {L} 메시지 5개", "레벨", "자동 발음", "지금 {L} 원어민과 대화하고 싶어요", "역할극 대화", "내 레벨 찾기 (6문제)", "사전: 단어와 문장을 찾거나 생성하세요", "문법 설명", "상황별 대화 시작", "현재 대화 이어가기", "{L} 수업", "{L}의 모든 분야를 다루는 200개 이상의 주제. 주제를 고르면 {T}가 설명하고 함께 연습합니다", "주제 검색", "자기소개", "테스트", "듣기 전용", "보통", "다시 듣기", "이해 못했어요", "답변 도와줘", "음성으로 말하기", "{L} 또는 내 언어로 입력", "보내기", "{T}에게 무엇이든 물어보세요", "{L}의 모든 주제를 깊이 파고들기", "여기에 질문을 입력하세요", "문법 규칙을 입력하거나 영화·채팅에서 들은 문장을 붙여넣으면 단계별로 설명해 드릴게요", "문법 설명", "문장 분석", "내 노트", "내 문법 레벨", "교재의 문법 페이지 촬영", "문법 설명해 줘", "또는 교재의 문법을 촬영하면 사진으로 설명해 드릴게요", "문법 촬영", "갤러리에서", "이 레벨의 흔한 문법 (대략적이며 교재마다 순서가 다를 수 있어요)", "교재의 {L} 문장이나 단락을 붙여넣기", "분석하고 이해하기", "설명은 AI가 생성한 것으로 교재의 글이 아니므로 항상 교재와 선생님과 비교하세요.", "홈", "말하기", "대화문", "수업", "채팅", "복습", "문법", "구어체", "연습", "글자", "사전", "질문", "기록", "오답 복습", "지금 복습할 카드", "지금 복습할 카드가 없습니다", "저장됨", "{T}와 대화하며 새 오답을 기록하면 여기에 복습용으로 나타납니다", "설명 보기", "까먹었어요", "기억했어요", "포인트 (XP)", "연속 일수", "{L} 메시지", "저장된 오답", "복습할 카드", "테스트 평균", "이전 세션", "아직 세션이 없습니다", "공부한 수업", "아직 공부한 수업이 없습니다", "교정", "발음 듣기", "교정 내용", "진도가 잘 나가고 있어요!", "조금 복습이 필요해요", "계속할 준비 완료", "설명해 줘"], "es": ["Modo sin conexión — las lecciones guardadas y los ejercicios locales están disponibles", "La IA aún no está conectada. Abre", "e introduce el enlace del servidor (solo una vez).", "Lista para charlar", "Meta de hoy: 5 mensajes en {L}", "Nivel", "Pronunciación automática", "Quiero hablar con hablantes de {L} ahora", "Diálogos de roles", "Encuentra mi nivel (6 preguntas)", "Diccionario: busca palabras y frases o genéralas", "Explicaciones de gramática", "Empezar una conversación en una situación", "Continuar la conversación actual", "Lecciones de {L}", "Más de 200 temas sobre todos los aspectos de {L}. Elige un tema, {T} lo explica y practicáis juntos", "Buscar temas", "Presentaciones", "Prueba", "Solo escuchar", "Normal", "Repetir", "No entendí", "Ayúdame a responder", "Habla con tu voz", "Escribe en {L} o en tu idioma", "Enviar", "Pregunta lo que quieras a {T}", "Profundiza en cualquier tema de {L}", "Escribe tu pregunta aquí", "Escribe cualquier regla o pega una frase que oíste en una película o chat, y te la explico paso a paso", "Explicar una regla", "Analizar una frase", "Mi cuaderno", "Tu nivel de gramática", "Fotografía la página de gramática del libro", "Explícame la regla", "O fotografía la regla del libro y te la explico desde la foto", "Fotografiar la regla", "De la galería", "Reglas comunes en este nivel (aproximadas; el orden puede variar en tu libro)", "Pega una frase o un párrafo en {L} del libro", "Analizar y entender", "La explicación la genera la IA y no es texto del propio libro, así que compárala siempre con tu libro y tu profesor.", "Inicio", "Hablar", "Diálogos", "Lecciones", "Chat", "Repaso", "Gramática", "Coloquial", "Práctica", "Letras", "Diccionario", "Preguntar", "Mi registro", "Repaso de errores", "Tarjeta pendiente ahora", "No hay tarjetas pendientes ahora", "Guardado", "Habla con {T} para registrar nuevos errores; aparecerán aquí para repasarlos", "Mostrar explicación", "La olvidé", "La recordé", "Puntos (XP)", "Días seguidos", "Mensajes en {L}", "Errores guardados", "Tarjetas pendientes", "Media de pruebas", "Sesiones anteriores", "Aún no hay sesiones", "Lecciones que estudiaste", "Aún no has estudiado ninguna lección", "Corrección", "Escuchar la pronunciación", "Correcciones", "¡Contenta con tu progreso!", "Necesitamos repasar un poco", "Lista para continuar", "Explícala"], "fr": ["Mode hors ligne — les leçons enregistrées et les exercices locaux sont disponibles", "L'IA n'est pas encore connectée. Ouvrez", "et saisissez le lien du serveur (une seule fois).", "Prête à discuter", "Objectif du jour : 5 messages en {L}", "Niveau", "Prononciation automatique", "Je veux parler avec des locuteurs de {L} maintenant", "Dialogues en rôles", "Trouver mon niveau (6 questions)", "Dictionnaire : cherchez des mots et des phrases ou générez-les", "Explications de grammaire", "Commencer une conversation dans une situation", "Continuer la conversation en cours", "Leçons de {L}", "Plus de 200 sujets sur tous les aspects de {L}. Choisissez un sujet, {T} l'explique puis vous vous entraînez ensemble", "Chercher des sujets", "Présentations", "Test", "Écoute seulement", "Normal", "Répéter", "Je n'ai pas compris", "Aide-moi à répondre", "Parlez avec votre voix", "Écrivez en {L} ou dans votre langue", "Envoyer", "Demandez n'importe quoi à {T}", "Approfondissez n'importe quel sujet de {L}", "Écrivez votre question ici", "Écrivez n'importe quelle règle ou collez une phrase entendue dans un film ou un chat, et je l'explique pas à pas", "Expliquer une règle", "Analyser une phrase", "Mon carnet", "Votre niveau de grammaire", "Photographiez la page de grammaire du livre", "Explique-moi la règle", "Ou photographiez la règle du livre et je l'explique à partir de la photo", "Photographier la règle", "Depuis la galerie", "Règles courantes à ce niveau (approximatives ; l'ordre peut différer dans votre livre)", "Collez une phrase ou un paragraphe en {L} du livre", "Analyser et comprendre", "L'explication est générée par l'IA et n'est pas un texte du livre lui-même : comparez-la toujours avec votre livre et votre professeur.", "Accueil", "Parler", "Dialogues", "Leçons", "Chat", "Révision", "Grammaire", "Familier", "Exercices", "Lettres", "Dictionnaire", "Demander", "Mon historique", "Révision des erreurs", "Carte à réviser maintenant", "Aucune carte à réviser maintenant", "Enregistré", "Parlez avec {T} pour enregistrer de nouvelles erreurs ; elles apparaîtront ici pour la révision", "Afficher l'explication", "Oubliée", "Retenue", "Points (XP)", "Jours consécutifs", "Messages en {L}", "Erreurs enregistrées", "Cartes à réviser", "Moyenne des tests", "Sessions précédentes", "Aucune session pour l'instant", "Leçons étudiées", "Vous n'avez encore étudié aucune leçon", "Correction", "Écouter la prononciation", "Corrections", "Contente de vos progrès !", "Il faut réviser un peu", "Prête à continuer", "Explique-la"], "de": ["Offline-Modus — gespeicherte Lektionen und lokale Übungen sind verfügbar", "Die KI ist noch nicht verbunden. Öffne", "und gib den Server-Link ein (nur einmal).", "Bereit zum Plaudern", "Heutiges Ziel: 5 Nachrichten auf {L}", "Niveau", "Automatische Aussprache", "Ich möchte jetzt mit {L}-Sprechern reden", "Rollenspiel-Dialoge", "Mein Niveau ermitteln (6 Fragen)", "Wörterbuch: Wörter und Sätze suchen oder erzeugen", "Grammatikerklärungen", "Gespräch in einer Situation beginnen", "Aktuelles Gespräch fortsetzen", "{L}-Lektionen", "Über 200 Themen zu allen Seiten von {L}. Wähle ein Thema, {T} erklärt es und ihr übt es zusammen", "Themen suchen", "Vorstellung", "Test", "Nur zuhören", "Normal", "Wiederholen", "Ich habe nicht verstanden", "Hilf mir zu antworten", "Sprich mit deiner Stimme", "Schreibe auf {L} oder in deiner Sprache", "Senden", "Frag {T} alles", "Tauche in jedes {L}-Thema ein", "Schreibe hier deine Frage", "Schreibe eine beliebige Regel oder füge einen Satz aus einem Film oder Chat ein, und ich erkläre ihn Schritt für Schritt", "Regel erklären", "Satz analysieren", "Mein Heft", "Dein Grammatikniveau", "Fotografiere die Grammatikseite aus dem Buch", "Erkläre mir die Regel", "Oder fotografiere die Regel aus dem Buch und ich erkläre sie anhand des Fotos", "Regel fotografieren", "Aus der Galerie", "Häufige Regeln auf diesem Niveau (ungefähr; die Reihenfolge kann in deinem Buch abweichen)", "Füge einen {L}-Satz oder -Absatz aus dem Buch ein", "Analysieren & verstehen", "Die Erklärung wird von der KI erzeugt und ist kein Text aus dem Buch selbst — vergleiche sie immer mit deinem Buch und deinem Lehrer.", "Start", "Sprechen", "Dialoge", "Lektionen", "Chat", "Wiederholen", "Grammatik", "Umgangssprache", "Übungen", "Buchstaben", "Wörterbuch", "Fragen", "Mein Verlauf", "Fehlerwiederholung", "Karte jetzt fällig", "Keine Karten jetzt fällig", "Gespeichert", "Sprich mit {T}, um neue Fehler zu erfassen; sie erscheinen hier zur Wiederholung", "Erklärung zeigen", "Vergessen", "Gewusst", "Punkte (XP)", "Tage in Folge", "Nachrichten auf {L}", "Gespeicherte Fehler", "Fällige Karten", "Testdurchschnitt", "Frühere Sitzungen", "Noch keine Sitzungen", "Gelernte Lektionen", "Du hast noch keine Lektion gelernt", "Korrektur", "Aussprache anhören", "Korrekturen", "Froh über deinen Fortschritt!", "Wir müssen etwas wiederholen", "Bereit weiterzumachen", "Erkläre sie"], "ja": ["オフラインモード — 保存したレッスンとローカルの練習が使えます", "AIはまだ接続されていません。開く:", "サーバーのリンクを入力してください（1回だけ）。", "おしゃべりの準備OK", "今日の目標：{L}でメッセージ5件", "レベル", "自動発音", "今すぐ{L}の話者と話したい", "ロールプレイ会話", "レベルを判定（6問）", "辞書：単語や文を検索または生成", "文法の解説", "場面を選んで会話を始める", "現在の会話を続ける", "{L}レッスン", "{L}のあらゆる分野を扱う200以上のトピック。トピックを選ぶと{T}が解説し、一緒に練習します", "トピックを検索", "自己紹介", "テスト", "聞くだけ", "ふつう", "もう一度", "わかりませんでした", "返事を手伝って", "声で話す", "{L}または自分の言語で入力", "送信", "{T}に何でも聞いてみよう", "{L}のどんなトピックも深掘り", "ここに質問を入力", "文法ルールを入力するか、映画やチャットで聞いた文を貼り付けると、ステップごとに解説します", "文法の解説", "文の分析", "マイノート", "文法レベル", "教科書の文法ページを撮影", "文法を説明して", "または教科書の文法を撮影すると、写真から解説します", "文法を撮影", "ギャラリーから", "このレベルのよくある文法（目安です。教科書によって順序が異なる場合があります）", "教科書の{L}の文や段落を貼り付け", "分析して理解する", "この解説はAIが生成したもので、教科書自体の文章ではありません。必ず教科書や先生と照らし合わせてください。", "ホーム", "話す", "会話", "レッスン", "チャット", "復習", "文法", "口語", "練習", "文字", "辞書", "質問", "履歴", "間違いの復習", "今すぐ復習するカード", "今すぐ復習するカードはありません", "保存済み", "{T}と話して新しい間違いを記録すると、ここに復習用として表示されます", "解説を表示", "忘れた", "覚えた", "ポイント（XP）", "連続日数", "{L}のメッセージ", "保存した間違い", "復習カード", "テスト平均", "過去のセッション", "まだセッションがありません", "学習したレッスン", "まだレッスンを学習していません", "訂正", "発音を聞く", "訂正内容", "順調ですね！", "少し復習が必要です", "続ける準備OK", "解説して"], "zh": ["离线模式 — 可使用已保存的课程和本地练习", "AI 尚未连接。请打开", "并输入服务器链接（仅需一次）。", "准备好聊天了", "今日目标：用{L}发 5 条消息", "等级", "自动发音", "我现在想和说{L}的人聊天", "角色扮演对话", "测定我的水平（6 题）", "词典：查找或生成单词和句子", "语法讲解", "在某个情境中开始对话", "继续当前对话", "{L}课程", "涵盖{L}各方面的 200 多个主题。选一个主题，{T}会讲解，然后一起练习", "搜索主题", "自我介绍", "测验", "只听", "普通", "重复", "我没听懂", "帮我回答", "用声音说话", "用{L}或你的语言输入", "发送", "随便问{T}", "深入任何{L}主题", "在这里输入你的问题", "输入任意语法规则，或粘贴你在电影或聊天中听到的句子，我会一步步为你讲解", "讲解规则", "分析句子", "我的笔记本", "你的语法水平", "拍下书中的语法页面", "给我讲解这个规则", "或拍下书中的规则，我根据照片为你讲解", "拍摄规则", "从相册选择", "此等级的常见语法（大致如此，你的书中顺序可能不同）", "粘贴书中的{L}句子或段落", "分析并理解", "讲解由 AI 生成，并非书中原文，请务必与你的书和老师对照。", "首页", "说", "对话", "课程", "聊天", "复习", "语法", "口语", "练习", "字母", "词典", "提问", "我的记录", "错题复习", "现在到期的卡片", "现在没有到期的卡片", "已保存", "和{T}聊天来记录新错误，它们会显示在这里供复习", "显示讲解", "忘了", "记住了", "积分（XP）", "连续天数", "{L}消息", "已保存的错误", "到期卡片", "测验平均分", "过往会话", "还没有会话", "学过的课程", "你还没有学过任何课程", "纠正", "听发音", "纠正内容", "为你的进步感到高兴！", "我们需要复习一下", "准备继续", "讲解一下"], "ru": ["Офлайн-режим — доступны сохранённые уроки и локальные упражнения", "ИИ ещё не подключён. Откройте", "и введите ссылку на сервер (один раз).", "Готова болтать", "Цель на сегодня: 5 сообщений на {L}", "Уровень", "Автопроизношение", "Хочу сейчас поговорить с носителями {L}", "Диалоги по ролям", "Определить мой уровень (6 вопросов)", "Словарь: ищите слова и фразы или генерируйте их", "Объяснения грамматики", "Начать разговор в ситуации", "Продолжить текущий разговор", "Уроки: {L}", "Более 200 тем по всем сторонам {L}. Выберите тему — {T} объяснит её, и вы потренируетесь вместе", "Поиск тем", "Знакомство", "Тест", "Только слушать", "Обычный", "Повторить", "Я не понял", "Помоги ответить", "Говорите голосом", "Пишите на {L} или на своём языке", "Отправить", "Спросите {T} о чём угодно", "Углубитесь в любую тему {L}", "Введите свой вопрос здесь", "Введите любое правило или вставьте фразу из фильма или чата — я объясню её шаг за шагом", "Объяснить правило", "Разобрать предложение", "Мой блокнот", "Ваш уровень грамматики", "Сфотографируйте страницу с грамматикой из книги", "Объясни мне правило", "Или сфотографируйте правило из книги, и я объясню его по фото", "Сфотографировать правило", "Из галереи", "Частые правила этого уровня (примерно; порядок в вашей книге может отличаться)", "Вставьте предложение или абзац на {L} из книги", "Разобрать и понять", "Объяснение создано ИИ и не является текстом из самой книги, поэтому всегда сверяйте его с книгой и преподавателем.", "Главная", "Говорить", "Диалоги", "Уроки", "Чат", "Повторение", "Грамматика", "Разговорный", "Практика", "Буквы", "Словарь", "Спросить", "Мой журнал", "Повторение ошибок", "Карточка к повторению сейчас", "Сейчас нет карточек к повторению", "Сохранено", "Говорите с {T}, чтобы записывать новые ошибки, — они появятся здесь для повторения", "Показать объяснение", "Забыла", "Вспомнила", "Баллы (XP)", "Дней подряд", "Сообщения на {L}", "Сохранённые ошибки", "Карточки к повторению", "Средний балл тестов", "Прошлые сессии", "Сессий пока нет", "Изученные уроки", "Вы ещё не изучили ни одного урока", "Исправление", "Послушать произношение", "Исправления", "Рада вашему прогрессу!", "Нужно немного повторить", "Готова продолжить", "Объяснить"]};
+var TDR={"en": "Today's rule (level $1)", "ko": "오늘의 문법 (레벨 $1)", "es": "Regla de hoy (nivel $1)", "fr": "Règle du jour (niveau $1)", "de": "Regel des Tages (Niveau $1)", "ja": "今日の文法（レベル$1）", "zh": "今日语法（等级 $1）", "ru": "Правило дня (уровень $1)"};
+(function(){const ex=["مطعم", "مطار", "العمل", "تسوّق", "صديق", "العربية", "المصرية القديمة", "الكورية", "الإنجليزية", "الإسبانية", "الفرنسية", "الألمانية", "اليابانية", "الروسية", "الصينية"],add={"en": ["Restaurant", "Airport", "Work", "Shopping", "Friend", "Arabic", "Ancient Egyptian", "Korean", "English", "Spanish", "French", "German", "Japanese", "Russian", "Chinese"], "ko": ["식당", "공항", "직장", "쇼핑", "친구", "아랍어", "고대 이집트어", "한국어", "영어", "스페인어", "프랑스어", "독일어", "일본어", "러시아어", "중국어"], "es": ["Restaurante", "Aeropuerto", "Trabajo", "Compras", "Amigo", "Árabe", "Egipcio antiguo", "Coreano", "Inglés", "Español", "Francés", "Alemán", "Japonés", "Ruso", "Chino"], "fr": ["Restaurant", "Aéroport", "Travail", "Shopping", "Ami", "Arabe", "Égyptien ancien", "Coréen", "Anglais", "Espagnol", "Français", "Allemand", "Japonais", "Russe", "Chinois"], "de": ["Restaurant", "Flughafen", "Arbeit", "Einkaufen", "Freund", "Arabisch", "Altägyptisch", "Koreanisch", "Englisch", "Spanisch", "Französisch", "Deutsch", "Japanisch", "Russisch", "Chinesisch"], "ja": ["レストラン", "空港", "仕事", "ショッピング", "友達", "アラビア語", "古代エジプト語", "韓国語", "英語", "スペイン語", "フランス語", "ドイツ語", "日本語", "ロシア語", "中国語"], "zh": ["餐厅", "机场", "工作", "购物", "朋友", "阿拉伯语", "古埃及语", "韩语", "英语", "西班牙语", "法语", "德语", "日语", "俄语", "中文"], "ru": ["Ресторан", "Аэропорт", "Работа", "Покупки", "Друг", "Арабский", "Древнеегипетский", "Корейский", "Английский", "Испанский", "Французский", "Немецкий", "Японский", "Русский", "Китайский"]};ex.forEach(k=>{CI[k]=CK.length;CK.push(k);});for(const l in add)CV[l]=CV[l].concat(add[l]);})();
+(function(){const ex=["تحدّث مع الكوريين", "الخطة: 1) احفظ عبارات الإنقاذ وكرّرها بصوتك 2) تدرّب على الاستماع بدون نص 3) استخدم «لم أفهم» و«ساعدني أرد» داخل المحادثة", "ابدأ محادثة استماع (النص مخفي)", "حوار بالأدوار (أنت شخص ومينجي شخص آخر)", "تدريب استماع بدون نص", "عندما لا تفهم", "عرّف بنفسك", "ردود سريعة", "قصير", "طويل", "حوار عشوائي بمستواي", "ابدأ", "موقف من عندك (مثال: في صالون الحلاقة)", "الدورات", "التمارين", "مراجعة كلماتي", "تمرين النطق", "إملاء بالسمع", "رتّب الجملة", "اختبار الحروف", "قصة قصيرة", "إنجازاتي", "ابدأ التمرين لتحصل على أول إنجاز", "الحروف وطريقة كتابتها", "اضغط أي حرف لترى كتابته جزءاً جزءاً أو كاملاً، ثم جرّب الكتابة بنفسك", "ابحث عن معنى أي كلمة أو جملة، أو ولّد قوائم كلمات وجمل جاهزة حسب الموضوع", "بحث", "ترجمة", "توليد", "كلماتي", "اكتب كلمة أو جملة بالعربية أو بالكورية", "ابحث", "المحتوى مولَّد بالذكاء الاصطناعي، فتحقّق من الكلمات المهمة في مصدر آخر", "اسألني عن أي موضوع في الكوري، وأشرحه لك بعمق مع أمثلة وأخطاء شائعة", "تعمّق أكثر", "الإنجازات", "اختبار شامل على قواعدك وأخطائك", "3 أيام متتالية", "7 أيام متتالية", "100 رسالة", "5 قواعد محفوظة", "5 اختبارات", "1000 نقطة", "العامية — كلام الناس الحقيقي", "كيف يتكلم أهل اللغة فعلاً في الشات والأفلام والشارع، مش كلام الكتب", "اختصارات الشات", "كلام الأفلام", "تعبيرات الشباب", "المزيد بالذكاء الاصطناعي"],add={"en": ["Talk with {L} speakers", "Plan: 1) Learn the rescue phrases and repeat them aloud 2) Practice listening without text 3) Use “I didn't understand” and “Help me reply” inside the chat", "Start a listening chat (text hidden)", "Role-play (you play one person, {T} the other)", "Listening practice without text", "When you don't understand", "Introduce yourself", "Quick replies", "Short", "Long", "Random dialogue at my level", "Start", "Your own situation (e.g. at the barber)", "Courses", "Exercises", "Review my words", "Pronunciation practice", "Dictation", "Order the sentence", "Letters quiz", "Short story", "My achievements", "Start practicing to earn your first achievement", "Letters and how to write them", "Tap any letter to see how it is written stroke by stroke or all at once, then try writing it yourself", "Look up the meaning of any word or sentence, or generate ready-made word and sentence lists by topic", "Search", "Translate", "Generate", "My words", "Type a word or sentence in your language or in {L}", "Look up", "Content is AI-generated, so verify important words in another source", "Ask me about any {L} topic and I'll explain it in depth with examples and common mistakes", "Go deeper", "Achievements", "Comprehensive test on your grammar and mistakes", "3 days in a row", "7 days in a row", "100 messages", "5 saved rules", "5 quizzes", "1000 points", "Slang — how people really talk", "How speakers really talk in chats, films and on the street — not textbook language", "Chat abbreviations", "Movie talk", "Youth slang", "More with AI"], "ko": ["{L} 원어민과 대화하기", "계획: 1) 위기 탈출 표현을 외워서 소리 내어 따라 하기 2) 텍스트 없이 듣기 연습 3) 대화 중 「이해 못했어요」와 「답변 도와줘」 사용하기", "듣기 대화 시작 (텍스트 숨김)", "역할극 (당신 한 사람, {T} 다른 사람)", "텍스트 없는 듣기 연습", "이해가 안 될 때", "자기소개하기", "빠른 답변", "짧게", "길게", "내 레벨의 랜덤 대화", "시작", "나만의 상황 (예: 미용실에서)", "코스", "연습", "내 단어 복습", "발음 연습", "받아쓰기", "문장 배열하기", "글자 퀴즈", "짧은 이야기", "내 업적", "연습을 시작해 첫 업적을 얻으세요", "글자와 쓰는 방법", "글자를 눌러 획순대로 또는 한 번에 쓰는 모습을 보고 직접 써 보세요", "단어나 문장의 뜻을 검색하거나 주제별로 단어·문장 목록을 생성하세요", "검색", "번역", "생성", "내 단어", "내 언어나 {L}로 단어 또는 문장을 입력하세요", "찾기", "콘텐츠는 AI가 생성한 것이니 중요한 단어는 다른 출처에서 확인하세요", "{L}의 어떤 주제든 물어보세요. 예문과 흔한 실수까지 깊이 있게 설명해 드릴게요", "더 깊이", "업적", "내 문법과 오답에 대한 종합 테스트", "3일 연속", "7일 연속", "메시지 100개", "저장한 문법 5개", "테스트 5회", "1000점", "구어체 — 실제 사람들의 말", "채팅, 영화, 길거리에서 실제로 쓰는 말 — 교과서 말투가 아니에요", "채팅 줄임말", "영화 속 말투", "젊은층 표현", "AI로 더 보기"], "es": ["Habla con hablantes de {L}", "Plan: 1) Memoriza las frases de rescate y repítelas en voz alta 2) Practica la escucha sin texto 3) Usa «No entendí» y «Ayúdame a responder» en el chat", "Iniciar chat de escucha (texto oculto)", "Diálogo de roles (tú eres una persona y {T} otra)", "Práctica de escucha sin texto", "Cuando no entiendes", "Preséntate", "Respuestas rápidas", "Corto", "Largo", "Diálogo aleatorio de mi nivel", "Empezar", "Tu propia situación (p. ej. en la peluquería)", "Cursos", "Ejercicios", "Repasar mis palabras", "Práctica de pronunciación", "Dictado", "Ordena la frase", "Prueba de letras", "Cuento corto", "Mis logros", "Empieza a practicar para lograr tu primer logro", "Letras y cómo escribirlas", "Toca una letra para ver cómo se escribe trazo a trazo o completa, y luego prueba tú", "Busca el significado de cualquier palabra o frase, o genera listas de palabras y frases por tema", "Buscar", "Traducir", "Generar", "Mis palabras", "Escribe una palabra o frase en tu idioma o en {L}", "Buscar", "El contenido lo genera la IA; verifica las palabras importantes en otra fuente", "Pregúntame sobre cualquier tema de {L} y te lo explico a fondo con ejemplos y errores comunes", "Profundizar", "Logros", "Prueba completa sobre tu gramática y errores", "3 días seguidos", "7 días seguidos", "100 mensajes", "5 reglas guardadas", "5 pruebas", "1000 puntos", "Coloquial — cómo habla la gente de verdad", "Cómo habla la gente de verdad en chats, películas y la calle, no como los libros", "Abreviaturas de chat", "Habla de películas", "Expresiones juveniles", "Más con IA"], "fr": ["Parlez avec des locuteurs de {L}", "Plan : 1) Apprenez les phrases de secours et répétez-les à voix haute 2) Entraînez-vous à écouter sans texte 3) Utilisez « Je n'ai pas compris » et « Aide-moi à répondre » dans le chat", "Démarrer un chat d'écoute (texte masqué)", "Dialogue en rôles (vous et {T} jouez deux personnes)", "Entraînement d'écoute sans texte", "Quand vous ne comprenez pas", "Présentez-vous", "Réponses rapides", "Court", "Long", "Dialogue aléatoire à mon niveau", "Démarrer", "Votre propre situation (ex. chez le coiffeur)", "Parcours", "Exercices", "Réviser mes mots", "Exercice de prononciation", "Dictée", "Remets la phrase en ordre", "Quiz des lettres", "Histoire courte", "Mes réussites", "Commencez à vous entraîner pour obtenir votre première réussite", "Lettres et façon de les écrire", "Touchez une lettre pour voir son tracé trait par trait ou en entier, puis essayez vous-même", "Cherchez le sens d'un mot ou d'une phrase, ou générez des listes de mots et de phrases par thème", "Rechercher", "Traduire", "Générer", "Mes mots", "Saisissez un mot ou une phrase dans votre langue ou en {L}", "Chercher", "Le contenu est généré par l'IA ; vérifiez les mots importants dans une autre source", "Posez-moi une question sur n'importe quel sujet de {L} et je l'explique en profondeur avec exemples et erreurs courantes", "Approfondir", "Réussites", "Test complet sur votre grammaire et vos erreurs", "3 jours de suite", "7 jours de suite", "100 messages", "5 règles enregistrées", "5 tests", "1000 points", "Familier — comment les gens parlent vraiment", "Comment les gens parlent vraiment dans les chats, les films et la rue, pas comme dans les manuels", "Abréviations de chat", "Langage des films", "Expressions des jeunes", "Plus avec l'IA"], "de": ["Sprich mit {L}-Sprechern", "Plan: 1) Lerne die Rettungssätze und wiederhole sie laut 2) Übe das Hören ohne Text 3) Nutze „Ich habe nicht verstanden“ und „Hilf mir zu antworten“ im Chat", "Hör-Chat starten (Text verborgen)", "Rollenspiel (du bist eine Person, {T} die andere)", "Hörtraining ohne Text", "Wenn du nicht verstehst", "Stell dich vor", "Schnelle Antworten", "Kurz", "Lang", "Zufälliger Dialog auf meinem Niveau", "Start", "Deine eigene Situation (z. B. beim Friseur)", "Kurse", "Übungen", "Meine Wörter wiederholen", "Ausspracheübung", "Diktat", "Satz ordnen", "Buchstabenquiz", "Kurzgeschichte", "Meine Erfolge", "Fang an zu üben, um deinen ersten Erfolg zu bekommen", "Buchstaben und wie man sie schreibt", "Tippe auf einen Buchstaben, um die Schreibweise Strich für Strich oder komplett zu sehen, und probiere es dann selbst", "Suche die Bedeutung von Wörtern oder Sätzen oder erzeuge Wort- und Satzlisten nach Thema", "Suchen", "Übersetzen", "Erzeugen", "Meine Wörter", "Gib ein Wort oder einen Satz in deiner Sprache oder auf {L} ein", "Nachschlagen", "Der Inhalt wird von KI erzeugt; prüfe wichtige Wörter in einer anderen Quelle", "Frag mich zu jedem {L}-Thema, ich erkläre es ausführlich mit Beispielen und typischen Fehlern", "Tiefer eintauchen", "Erfolge", "Umfassender Test zu deiner Grammatik und deinen Fehlern", "3 Tage in Folge", "7 Tage in Folge", "100 Nachrichten", "5 gespeicherte Regeln", "5 Tests", "1000 Punkte", "Umgangssprache — wie echte Menschen sprechen", "Wie Menschen wirklich in Chats, Filmen und auf der Straße sprechen, nicht wie im Lehrbuch", "Chat-Abkürzungen", "Filmsprache", "Jugendsprache", "Mehr mit KI"], "ja": ["{L}の話者と話そう", "手順：1) 困ったときの表現を覚えて声に出して繰り返す 2) テキストなしでリスニング練習 3) チャット内で「わかりませんでした」「返事を手伝って」を使う", "リスニング会話を始める（テキスト非表示）", "ロールプレイ（あなたと{T}がそれぞれ役を演じる）", "テキストなしのリスニング練習", "わからないとき", "自己紹介しよう", "クイック返信", "短め", "長め", "自分のレベルのランダム会話", "開始", "自分で場面を入力（例：美容院で）", "コース", "練習", "単語を復習", "発音練習", "ディクテーション", "文を並べ替え", "文字クイズ", "短い物語", "実績", "練習を始めて最初の実績を獲得しよう", "文字と書き方", "文字をタップして、書き順や全体の書き方を見てから、自分で書いてみよう", "単語や文の意味を調べたり、テーマ別の単語・文リストを生成できます", "検索", "翻訳", "生成", "マイ単語", "自分の言語または{L}で単語や文を入力", "調べる", "内容はAIが生成したものです。重要な単語は他の情報源で確認してください", "{L}のどんなトピックでも質問してください。例とよくある間違いを交えて詳しく説明します", "もっと詳しく", "実績", "文法と間違いの総合テスト", "3日連続", "7日連続", "100件のメッセージ", "保存した文法5件", "テスト5回", "1000ポイント", "口語 — 実際の人々の話し方", "チャットや映画、街中で実際に使われる話し方。教科書の言葉ではありません", "チャット略語", "映画のセリフ", "若者言葉", "AIでもっと見る"], "zh": ["和说{L}的人聊天", "计划：1）背下应急用语并大声重复 2）不看文字练习听力 3）在聊天中使用“我没听懂”和“帮我回答”", "开始听力对话（隐藏文字）", "角色扮演（你演一个人，{T}演另一个）", "无文字听力练习", "听不懂的时候", "介绍自己", "快速回复", "短", "长", "随机对话（按我的水平）", "开始", "自定义情景（例如：在理发店）", "课程系列", "练习", "复习我的单词", "发音练习", "听写", "句子排序", "字母测验", "短故事", "我的成就", "开始练习，获得第一个成就", "字母及书写方法", "点按任意字母，查看分步或完整的书写方式，然后自己试写", "查询任何单词或句子的意思，或按主题生成现成的单词和句子列表", "搜索", "翻译", "生成", "我的单词", "用你的语言或{L}输入单词或句子", "查询", "内容由 AI 生成，重要词汇请在其他来源核实", "问我任何{L}主题，我会结合例句和常见错误深入讲解", "深入了解", "成就", "针对你的语法和错题的综合测验", "连续3天", "连续7天", "100 条消息", "保存5条语法", "5 次测验", "1000 分", "口语——真实的说话方式", "人们在聊天、电影和街头真正的说法，而不是课本里的话", "聊天缩写", "电影台词", "年轻人用语", "用 AI 获取更多"], "ru": ["Говорите с носителями {L}", "План: 1) выучите «спасательные» фразы и повторяйте вслух 2) тренируйте аудирование без текста 3) используйте «Я не понял» и «Помоги ответить» в чате", "Начать аудио-чат (текст скрыт)", "Диалог по ролям (вы — один человек, {T} — другой)", "Аудирование без текста", "Когда вы не понимаете", "Представьтесь", "Быстрые ответы", "Короткий", "Длинный", "Случайный диалог моего уровня", "Начать", "Своя ситуация (например, в парикмахерской)", "Курсы", "Упражнения", "Повторить мои слова", "Тренировка произношения", "Диктант", "Составьте предложение", "Тест на буквы", "Короткий рассказ", "Мои достижения", "Начните тренироваться, чтобы получить первое достижение", "Буквы и их написание", "Нажмите на букву, чтобы увидеть её написание по штрихам или целиком, затем попробуйте сами", "Ищите значение любого слова или фразы или создавайте списки слов и фраз по теме", "Поиск", "Перевод", "Создать", "Мои слова", "Введите слово или фразу на своём языке или на {L}", "Найти", "Содержимое создано ИИ, поэтому важные слова проверяйте в другом источнике", "Спросите меня о любой теме {L}, и я подробно объясню с примерами и частыми ошибками", "Глубже", "Достижения", "Полный тест по вашей грамматике и ошибкам", "3 дня подряд", "7 дней подряд", "100 сообщений", "5 сохранённых правил", "5 тестов", "1000 баллов", "Разговорный — как люди говорят на самом деле", "Как на самом деле говорят в чатах, фильмах и на улице, а не как в учебниках", "Сокращения в чатах", "Язык фильмов", "Молодёжный сленг", "Ещё с помощью ИИ"]};ex.forEach(k=>{if(!(k in CI)){CI[k]=CK.length;CK.push(k);}else{return;}});for(const l in add)CV[l]=CV[l].concat(add[l]);})();
+var GOALT={"en": "Today: $1 / $2 messages in {L}", "ko": "오늘: $1 / $2 {L} 메시지", "es": "Hoy: $1 / $2 mensajes en {L}", "fr": "Aujourd'hui : $1 / $2 messages en {L}", "de": "Heute: $1 / $2 Nachrichten auf {L}", "ja": "今日：{L}で $1 / $2 件のメッセージ", "zh": "今天：$1 / $2 条{L}消息", "ru": "Сегодня: $1 / $2 сообщений на {L}"};
+var CX=s=>{const RX=/^([^\u0600-\u06FF\w]*)([\s\S]*?)([^\u0600-\u06FF\w)»]*)$/,m=s.match(RX);let core=m[2],pre=m[1],suf=m[3],i=CI[core];const fill=t=>t.split("{L}").join(LG.name).split("{T}").join(tutN(LG));if(i===undefined){const q=core.match(/^([\s\S]*?)(\s*\([A-Za-z0-9 \u2013\-]+\))$/);if(q&&CI[q[1]]!==undefined){i=CI[q[1]];suf=q[2]+suf;}}if(i===undefined){let r=/قاعدة اليوم \(المستوى (\d+)\)/;if(r.test(s))return s.replace(r,(TDR[NAT]||TDR.en).replace("$1",s.match(r)[1]));r=/اليوم: (\d+) \/ (\d+) رسائل ب\S+/;if(r.test(s))return s.replace(r,(a,x,y)=>fill((GOALT[NAT]||GOALT.en).replace("$1",x).replace("$2",y)));return null;}const t=fill((CV[NAT]||CV.en)[i]);return pre+t+(suf.trim()&&t.endsWith(suf.trim())?"":suf);};
 let SC=[
  {e:"👋",n:"تعارف",ctx:"introducing themselves",ko:"안녕하세요! 저는 민지예요. 이름이 뭐예요?",ar:"مرحباً! أنا مينجي. ما اسمك؟"},
  {e:"🍜",n:"مطعم",ctx:"ordering food at a Korean restaurant",ko:"어서 오세요! 몇 분이세요?",ar:"أهلاً بك! كم شخصاً؟"},
@@ -447,6 +454,7 @@ function go(name,nav){
   if(name==="dict") renderDict();
   if(name==="abc") renderAbc();
   if(name==="prac") renderPrac();
+  if(name==="slang") renderSlang();
   if(name==="speak") renderSpeak();
   if(name==="dlg"&&!$("s-dlg").childElementCount) dlgUI($("s-dlg"));
   if(name==="lang") renderLang();
@@ -463,7 +471,7 @@ function stats(){
   $("stk").textContent="🔥 "+S.streak;
   const pct=Math.min(100,Math.round(S.todayMsgs/5*100));
   $("goal").style.width=pct+"%";
-  $("goalt").textContent="اليوم: "+Math.min(S.todayMsgs,5)+" / 5 رسائل بالكوري"+(pct>=100?" 🎉":"");
+  $("goalt").textContent=T("اليوم: "+Math.min(S.todayMsgs,5)+" / 5 رسائل بالكوري")+(pct>=100?" 🎉":"");
   $("resume").classList.toggle("hidden",!S.msgs.length);
 }
 
@@ -674,7 +682,7 @@ function renderReview(){
   const now=Date.now();
   const due=S.mistakes.map((m,i)=>({m,i})).filter(x=>x.m.due<=now);
   r.appendChild(el("h3","","🔁 مراجعة الأخطاء"));
-  r.appendChild(el("div","sub",(due.length?"🔁 "+due.length+" بطاقة مستحقة الآن":"✅ لا توجد بطاقات مستحقة الآن")+"  ·  المحفوظ: "+S.mistakes.length));
+  r.appendChild(el("div","sub",(due.length?"🔁 "+due.length+" "+T("بطاقة مستحقة الآن"):"✅ "+T("لا توجد بطاقات مستحقة الآن"))+"  ·  "+T("المحفوظ")+": "+S.mistakes.length));
   if(!due.length){r.appendChild(el("div","card","تحدث مع مينجي لتسجيل أخطاء جديدة، وستظهر هنا للمراجعة."));return;}
   const m=due[0].m;
   const card=el("div","card");
@@ -823,7 +831,7 @@ function renderGDay(){
   box.innerHTML="";
   const list=SEJ[gLv]||SEJ[1];
   const g=list[Math.floor(Date.now()/DAY)%list.length];
-  box.appendChild(el("div","sub","📅 قاعدة اليوم ("+(LG.id==="ko"?"سيجونغ ":"المستوى ")+gLv+")"));
+  box.appendChild(el("div","sub","📅 قاعدة اليوم ("+"المستوى "+gLv+")"));
   const r=el("div","word");
   r.appendChild(el("b","gh",g));
   const b=el("button","btn sm","اشرحها");
@@ -896,7 +904,7 @@ function renderGramCard(g,saved){
   const row=el("div",""); row.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px";
   if(!saved){const sv=el("button","btn sm","📌 احفظ في دفتري");sv.onclick=()=>{saveNote(g);sv.textContent="✅ تم الحفظ";sv.disabled=true;};row.appendChild(sv);}
   const q=el("button","btn ghost sm","💬 اسأل عنها");
-  q.onclick=()=>{go("ask");askSend("اشرح لي أكثر قاعدة "+(g.name||"")+" مع الحالات الخاصة وأمثلة بمستوى "+(LG.id==="ko"?"سيجونغ ":"")+" "+(g.lv||gLv));};
+  q.onclick=()=>{go("ask");askSend("اشرح لي أكثر قاعدة "+(g.name||"")+" مع الحالات الخاصة وأمثلة بمستوى "+" "+(g.lv||gLv));};
   const p=el("button","btn ghost sm","🗣️ تدرّب عليها");
   p.onclick=()=>startScenario({e:"📖",n:g.name||"قاعدة",ctx:"practice using the Korean grammar pattern "+(g.name||"")+" naturally in conversation",...LG.prac(g.name||"")});
   row.appendChild(q); row.appendChild(p); c.appendChild(row);
@@ -961,7 +969,7 @@ function renderNotes(){
   box.appendChild(el("div","sub","📒 "+S.notes.length+" قاعدة محفوظة"));
   S.notes.forEach((g,i)=>{
     const c=el("div","card"), r=el("div","word");
-    const t=el("div",""); t.appendChild(el("div","gh",g.name||"")); t.appendChild(el("div","sub",(LG.id==="ko"?"سيجونغ ":"المستوى ")+(g.lv||"?")+" · "+(g.d||"")));
+    const t=el("div",""); t.appendChild(el("div","gh",g.name||"")); t.appendChild(el("div","sub","المستوى "+(g.lv||"?")+" · "+(g.d||"")));
     r.appendChild(t);
     const bs=el("div",""); bs.style.cssText="display:flex;gap:6px";
     const v=el("button","btn sm","عرض"); v.onclick=()=>renderGramCard(g,true);
@@ -1188,6 +1196,7 @@ function rep(s,k,v){
 }
 function T(s){
   if(RAW||typeof s!=="string") return s;
+  if(NAT!=="ar"){let x=SX(s); if(x==null)x=CX(s); if(x!=null) return x;}
   if(LG.map) for(const [a,b] of LG.map) s=s.split(a).join(b);
   if(NAT!=="ar"){
     if(LG.id==="ar"&&NOK.has(s)) return s;
@@ -1195,13 +1204,14 @@ function T(s){
     const s0=s;
     for(const k of DK) if(s.includes(k)) s=rep(s,k,DICT[k]);
     queueTr(s0);
+    if((s.match(AR_RUN)||[]).some(p=>nAr(p)>=3)) return s0; /* \u062A\u0631\u062C\u0645\u0629 \u0646\u0627\u0642\u0635\u0629: \u0627\u062A\u0631\u0643 \u0627\u0644\u0646\u0635 \u0627\u0644\u0623\u0635\u0644\u064A \u0643\u0627\u0645\u0644\u0627\u064B \u062D\u062A\u0649 \u062A\u0643\u062A\u0645\u0644 \u0627\u0644\u062A\u0631\u062C\u0645\u0629 \u0628\u062F\u0644 \u0627\u0644\u062E\u0644\u0637 */
     s=s.replace(/([\uAC00-\uD7AFA-Za-z])[\u0620-\u065F\u0670-\u06D3]{1,2}(?![\u0620-\u065F\u0670-\u06D3])/g,"$1").replace(/(^|[^\u0620-\u065F\u0670-\u06D3])[\u0620-\u065F\u0670-\u06D3]{1,2}(?=[\uAC00-\uD7AFA-Za-z])/g,"$1").replace(/؟/g,"?").replace(/،/g,",");
   }
   return s;
 }
 function refreshUI(){
   try{
-    document.querySelector(".tt small").textContent=LG.sub;
+    document.querySelector(".tt small").textContent=subT();
     const on=document.querySelector(".screen.on"), id=on&&on.id?on.id.replace("s-",""):"";
     const R={home:renderHome,lessons:renderTopics,hist:renderHist,review:renderReview,lang:renderLang};
     if(R[id]) R[id]();
@@ -1250,7 +1260,7 @@ LANGS.ar={id:"ar",name:"العربية",ar:"العربية",flag:"🇸🇦",tuto
  TOPICS:PTOP("🔤|Arabic alphabet|Arabic letters, connecting forms and pronunciation;🔤|Short vowels|harakat and tanwin;🔤|Sun and moon letters|definite article assimilation;🧩|Nominal sentence|mubtada and khabar;🧩|Verbal sentence|verb subject object order;🧩|Present tense verbs|present tense conjugation;🧩|Past tense verbs|past tense conjugation;🧩|Idafa|possessive construct;🧩|Adjective agreement|noun adjective agreement;🧩|Dual and plural|dual, sound and broken plurals;🧩|Negation|negation with لا ما لم لن ليس;🧩|Prepositions|prepositions and pronoun suffixes;🧩|Verb forms|verb forms I-X;🧩|Kana and sisters|kana and its sisters;🧩|Inna and sisters|inna and its sisters;🧩|Conditional|conditional sentences;👋|Greetings|greetings and introductions;🔢|Numbers|numbers and counting;⏰|Time and dates|time days and months;🍽️|Food|food and restaurant;✈️|Travel|travel and transport;💼|Work|work and office;🏥|Health|health;🛍️|Shopping|shopping;🗣️|Egyptian colloquial|Egyptian Arabic colloquial basics;🗣️|Fusha vs colloquial|Modern Standard vs dialects;🕌|Culture|Arab culture and customs;❤️|Emotions|emotions")};
 const JAP=[["ちょっと待ってください。","もう一度言ってください。","もっとゆっくり話してください。","よく聞き取れませんでした。","それはどういう意味ですか。","わかりません。","わかりました。","もっと簡単な言葉で説明してもらえますか。","これは日本語で何と言いますか。","書いてもらえますか。","発音は合っていますか。","間違えたら直してください。"],["はじめまして。よろしくお願いします。","私の名前は○○です。","エジプトから来ました。","日本語を勉強しています。","日本語は少し話せます。","日本の文化が大好きです。","一緒に練習しませんか。"],["はい、もちろん。","いいえ、結構です。","そうなんですか。","なるほど。","私もです。","よくわかりません。","ありがとうございます。","すみません。","手伝ってもらえますか。"]];
 const JAAR=[["لحظة من فضلك.","هل يمكنك إعادتها من فضلك؟","تكلّم ببطء أكثر من فضلك.","لم أسمع جيداً.","ماذا يعني هذا؟","لا أفهم.","فهمت.","هل تشرحها بكلمات أبسط؟","كيف تُقال هذه باليابانية؟","هل يمكنك كتابتها؟","هل أنطقها صحيحاً؟","صحّح لي إذا أخطأت."],["تشرفت بمعرفتك، أتمنى لنا تعاوناً طيباً.","اسمي ○○.","أنا من مصر (غيّر البلد).","أنا أتعلم اليابانية.","أتكلم القليل من اليابانية.","أحب الثقافة اليابانية كثيراً.","هل نتمرّن معاً؟"],["نعم، بالتأكيد.","لا، شكراً.","حقاً؟","آه، فهمت.","وأنا أيضاً.","لست متأكداً.","شكراً جزيلاً.","آسف / عفواً.","هل يمكنك مساعدتي؟"]];
-const JA_NOTE="\n\nJapanese writing rules (apply to every Japanese text you write): use natural Japanese script (kanji + hiragana + katakana). For levels A1-A2 write mostly in hiragana/katakana and use only very common simple kanji. Do not add romaji or furigana inside Japanese text fields. Use the polite です/ます style by default unless the situation or the user asks for casual speech. Keep every other instruction above (including JSON-only output) unchanged.";
+const JA_NOTE="\n\nJapanese writing rules (apply to every Japanese text you write): use natural Japanese script (kanji + hiragana + katakana). For levels A1-A2 write mostly in hiragana/katakana and use only very common simple kanji. Do not add romaji or furigana inside Japanese text fields. Use the style natives really use in the situation (casual タメ口 with friends, polite with strangers) and mark which one it is. Keep every other instruction above (including JSON-only output) unchanged.";
 LANGS.ja={id:"ja",name:"日本語",ar:"اليابانية",flag:"🇯🇵",tutor:"يامادا",tutorEn:"Yamada",short:"山田",logo:"山",title:"山田 · 日本語スタジオ",sub:"تعلّم الياباني بكل جوانبه",en:"Japanese",book:"a standard Japanese course such as Genki and Minna no Nihongo (levels A1-C2)",tts:"ja-JP",dict:"ja",hello:"こんにちは",h1:"#1f2a44",h2:"#4a5d8a",hs:"#1f2a44",bg:"#e5484d",male:true,
  map:MAPF("اليابانية","الناطقين باليابانية","يامادا","山田","〜ている  أو  〜から","الفرق بين は و が؟","متى أستخدم 〜たい؟","اشرح الهيراغانا والكاتاكانا خطوة بخطوة","ما الفرق بين الأسلوب المهذب والعادي؟"),
  prac:n=>({ko:"こんにちは！今日は「"+n+"」について話しましょう。準備はいいですか。",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
@@ -1265,7 +1275,7 @@ LANGS.ja={id:"ja",name:"日本語",ar:"اليابانية",flag:"🇯🇵",tutor
  TOPICS:PTOP("🔤|الهيراغانا|hiragana characters and pronunciation;🔤|الكاتاكانا|katakana characters and loanwords;🔤|الكانجي الأساسية|basic kanji N5 with readings;🔤|النطق والنبرة|Japanese pitch accent and pronunciation;🔢|الأرقام والعدّ|numbers and counters;🧩|الأدوات は و が و を|particles wa ga wo;🧩|الأدوات に و で و へ|particles ni de e;🧩|الأفعال المهذبة ます|polite masu form verbs;🧩|صيغة الماضي|past tense;🧩|صيغة て|te-form and its uses;🧩|صيغة ない|negative forms;🧩|صيغة القاموس|dictionary form and plain style;🧩|الصفات い و な|i-adjectives and na-adjectives;🧩|الجمل الشرطية|conditional forms tara ba to nara;🧩|المبني للمجهول والسببي|passive and causative forms;🧩|الرغبة والنية|want to and intention forms;🧩|المقارنة والتفضيل|comparison and preference;🧩|الاحترام والتواضع|keigo honorific and humble speech;🗣️|العامية|casual speech and slang;👋|التحيات|greetings and introductions;⏰|الوقت والتواريخ|time, days and dates;🍜|الطعام|food and restaurant;🚆|المواصلات|trains and transport in Japan;✈️|السفر|travel;🏨|الفندق|hotel;🛍️|التسوّق|shopping;💼|العمل|work and office;🏥|الصحة|health and hospital;🌦️|الطقس والفصول|weather and seasons;📞|الهاتف|phone calls;❤️|المشاعر|emotions and feelings;🎌|الثقافة اليابانية|Japanese culture, festivals and etiquette;🎌|الأنمي والمانغا|anime and manga vocabulary;📧|الرسائل الرسمية|formal emails and business Japanese;🙏|المجاملة|polite requests and thanks")};
 const RUP=[["Подождите минутку, пожалуйста.","Повторите, пожалуйста.","Говорите, пожалуйста, медленнее.","Я не расслышал.","Что это значит?","Я не понимаю.","Теперь я понял.","Объясните, пожалуйста, проще.","Как это сказать по-русски?","Напишите, пожалуйста.","Я правильно произношу?","Поправьте меня, если я ошибаюсь."],["Здравствуйте, очень приятно.","Меня зовут ○○.","Я из Египта.","Я изучаю русский язык.","Я немного говорю по-русски.","Я люблю русскую культуру.","Давайте попрактикуемся вместе?"],["Да, конечно.","Нет, спасибо.","Правда?","Понятно.","Я тоже.","Я не уверен.","Спасибо.","Извините.","Помогите мне, пожалуйста."]];
 const RUAR=[["لحظة من فضلك.","هل يمكنك إعادتها من فضلك؟","تكلّم ببطء أكثر من فضلك.","لم أسمع جيداً.","ماذا يعني هذا؟","لا أفهم.","فهمت الآن.","هل تشرحها بكلمات أبسط؟","كيف تُقال هذه بالروسية؟","هل يمكنك كتابتها؟","هل أنطقها صحيحاً؟","صحّح لي إذا أخطأت."],["مرحباً، تشرفت بمعرفتك.","اسمي ○○.","أنا من مصر (غيّر البلد).","أنا أتعلم اللغة الروسية.","أتكلم القليل من الروسية.","أحب الثقافة الروسية.","هل نتمرّن معاً؟"],["نعم، بالتأكيد.","لا، شكراً.","حقاً؟","فهمت.","وأنا أيضاً.","لست متأكداً.","شكراً.","آسف / عفواً.","ساعدني من فضلك."]];
-const RU_NOTE="\n\nRussian writing rules (apply to every Russian text you write): write in standard Cyrillic without stress marks, use the polite formal вы form by default unless the situation or the user asks for informal ты, and keep sentences natural for the learner's level. Keep every other instruction above (including JSON-only output) unchanged.";
+const RU_NOTE="\n\nRussian writing rules (apply to every Russian text you write): write in standard Cyrillic without stress marks, use ты with friends and вы with strangers as natives really do, mark which one it is, and keep sentences natural for the learner's level. Keep every other instruction above (including JSON-only output) unchanged.";
 LANGS.ru={id:"ru",name:"Русский",ar:"الروسية",flag:"🇷🇺",tutor:"ناتاشا",tutorEn:"Natasha",short:"Наташа",logo:"Н",title:"Наташа · Русская студия",sub:"تعلّم الروسي بكل جوانبه",en:"Russian",book:"a standard Russian course such as Poehali and Russian for Everyone (levels A1-C2)",tts:"ru-RU",dict:"ru",hello:"Здравствуйте",h1:"#c89b5a",h2:"#ecd199",hs:"#b88a45",bg:"#4a7bd0",male:false,
  map:MAPF("الروسية","الناطقين بالروسية","ناتاشا","Наташа","родительный падеж  أو  вид глагола","الفرق بين الفعل التام وغير التام؟","متى أستخدم الحالة الجرّية؟","اشرح الأبجدية السيريلية خطوة بخطوة","ما الفرق بين ты وВы؟"),
  prac:n=>({ko:"Здравствуйте! Сегодня поговорим на тему «"+n+"». Вы готовы?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
@@ -1304,7 +1314,7 @@ let setAdd=false,setDraft=null;
 function saveLangs(quiet){
   if(!setDraft)return; const d=setDraft, cur=prefsGet(); cur.on=d.on; cur.lv=d.lv; prefsSave(cur); setDraft=null;
   const n=d.lv[LGID]; if(n&&LVS.includes(n)&&n!==S.level){S.level=n;$("level").value=n;gLv=Math.max(1,LVS.indexOf(n)+1);saveProgress();}
-  if(!quiet){toast("✅ تم حفظ اللغات والمستوى");renderSetLangs();}
+  if(!quiet){toast(ST("✅ تم حفظ اللغات والمستوى"));renderSetLangs();}
 }
 function renderSetLangs(){
   const box=$("setLangs"); box.innerHTML=""; const p=setDraft||(setDraft=prefsGet()); p.on[LGID]=1;
@@ -1313,7 +1323,7 @@ function renderSetLangs(){
   mine.forEach(L=>{
     const lv=p.lv[L.id]||(L.id===LGID?S.level:"A1");
     const row=el("div","lrow"), top=el("div","word");
-    RAW=true; const t=el("button","chip2 on","✓ "+L.flag+" "+L.name+" · "+L.tutor+(L.id===LGID?" · الحالية":"")); RAW=false;
+    RAW=true; const t=el("button","chip2 on","✓ "+L.flag+" "+L.name+" · "+tutN(L)+(L.id===LGID?" · "+ST("الحالية"):"")); RAW=false;
     t.onclick=()=>{ if(L.id===LGID)return; saveLangs(true); $("setBg").classList.add("hidden"); pickLang(L.id); };
     top.appendChild(t);
     if(L.id!==LGID){ const x=el("button","chip2","🗑️ إزالة"); x.onclick=()=>{p.on[L.id]=0; renderSetLangs();}; top.appendChild(x); }
@@ -1331,7 +1341,7 @@ function renderSetLangs(){
   if(dirty) box.appendChild(el("div","sub","⚠️ التغييرات لم تُحفظ بعد."));
   if(setAdd){
     const rest=Object.values(LANGS).filter(L=>!p.on[L.id]);
-    const g=el("div","chips"); rest.forEach(L=>{ RAW=true; const x=el("button","chip2",L.flag+" "+L.name+" · "+L.tutor); RAW=false; x.onclick=()=>{p.on[L.id]=1; p.lv[L.id]=p.lv[L.id]||"A1"; renderSetLangs();}; g.appendChild(x); });
+    const g=el("div","chips"); rest.forEach(L=>{ RAW=true; const x=el("button","chip2",L.flag+" "+L.name+" · "+tutN(L)); RAW=false; x.onclick=()=>{p.on[L.id]=1; p.lv[L.id]=p.lv[L.id]||"A1"; renderSetLangs();}; g.appendChild(x); });
     box.appendChild(rest.length?g:el("div","sub","أضفت كل اللغات المتاحة."));
   }
 }
@@ -1633,9 +1643,13 @@ function renderSetExtra(){
   const e=el("button","chip2","📤 تصدير");e.onclick=exportBackup;const i=el("button","chip2","📥 استيراد");
   const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.style.display="none";fi.onchange=()=>fi.files[0]&&importBackup(fi.files[0]);i.onclick=()=>fi.click();
   r.appendChild(e);r.appendChild(i);b.appendChild(r);b.appendChild(fi);
+  b.appendChild(el("label","","🗣️ أسلوب الكلام"));
+  {const st=el("div","chips"),c1=el("button","chip2"+(styleCol()?" on":""),"🗣️ عامية واقعية (افتراضي)"),c2=el("button","chip2"+(styleCol()?"":" on"),"📘 رسمي / كتابي");
+   c1.onclick=()=>{const p=prefsGet();p.style="col";prefsSave(p);renderSetExtra();};c2.onclick=()=>{const p=prefsGet();p.style="formal";prefsSave(p);renderSetExtra();};
+   st.appendChild(c1);st.appendChild(c2);b.appendChild(st);b.appendChild(el("div","sub","العامية: الدروس والمحادثة والجمل بلغة الناس الحقيقية (اختصارات الشات وكلام الأفلام والشارع)."));}
   b.appendChild(el("label","","⏰ تذكير التمرين اليومي"));const rem=remGet(),rr=el("div","chips");
   const tg=el("button","chip2"+(rem.on?" on":""),rem.on?"مفعّل":"غير مفعّل");
-  const ti=document.createElement("input");ti.type="time";ti.value=rem.time;ti.style.cssText="padding:8px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:var(--card);color:inherit";
+  const ti=document.createElement("select");for(let h=0;h<24;h++)for(const m of ["00","30"]){const v=String(h).padStart(2,"0")+":"+m,o=document.createElement("option");o.value=v;o.textContent=v;ti.appendChild(o);}ti.value=rem.time;if(ti.value!==rem.time){const o=document.createElement("option");o.value=rem.time;o.textContent=rem.time;ti.appendChild(o);ti.value=rem.time;}ti.style.cssText="padding:8px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:var(--card);color:inherit";
   ti.onchange=()=>remSet({on:remGet().on,time:ti.value||"20:00"});
   tg.onclick=async()=>{const c=remGet();c.on=!c.on;if(c.on&&window.Notification&&Notification.permission==="default"){try{await Notification.requestPermission();}catch(e){}}remSet(c);renderSetExtra();};
   rr.appendChild(tg);rr.appendChild(ti);b.appendChild(rr);b.appendChild(el("div","sub","التذكير يعمل أثناء فتح التطبيق أو تشغيله في الخلفية."));
@@ -1841,6 +1855,45 @@ async function dictTrImage(file){
   }catch(e){out.innerHTML="";out.appendChild(el("div","card",e&&e.code==="rate_limited"?"وصلت للحد المسموح حالياً، انتظر قليلاً ثم أعد المحاولة.":"تعذّرت قراءة الصورة، تأكد أن النص واضح وأعد المحاولة."));}
   finally{dBusy=false;}
 }
+
+/* ===== أسلوب الكلام: عامية واقعية افتراضياً ===== */
+LANGS.en.col="Use how English speakers REALLY talk and text: contractions (gonna, wanna, gotta, lemme, dunno, y'all), text-speak (thx, u, ur, idk, ikr, brb, lol, omg, np, ty), fillers (like, you know, I mean, well) and everyday slang as heard in movies, TV series and chats.";
+LANGS.es.col="Use Spanish as people really speak and write on WhatsApp and in films and series: abbreviations (q, xq, pq, tb, tqm, finde), fillers (pues, o sea, vale, ¿no?), slang (guay, mola, flipar, tío/tía, ni de coña, qué fuerte, pa', na'). Mention when a form is Spain or Latin-American.";
+LANGS.ko.col="Use natural spoken Korean as in dramas and KakaoTalk: casual speech (반말) and relaxed 해요체, contractions, chat abbreviations (ㅋㅋ, ㅎㅎ, ㅇㅇ, ㄴㄴ, ㄱㅅ, ㅇㅋ, ㅈㅅ), slang (대박, 헐, 진짜, 짱, 레전드, 갓) and fillers (아니, 그니까, 막). Always mark the register (반말 or 존댓말).";
+LANGS.ja.col="Use natural spoken Japanese as in anime, dramas and LINE: casual speech (タメ口) mixed with relaxed polite forms, contractions (ありがと, ～てる, ～ちゃう, ～じゃん), slang and abbreviations (マジ, やばい, ウケる, めっちゃ, りょ, あざす, おつ, ～っしょ) and sentence-final particles (ね, よ, さ, な). Always mark casual versus polite.";
+LANGS.zh.col="Use natural spoken Mandarin as in TV series and WeChat: colloquial words (啥, 咋, 干嘛, 挺, 特别), internet slang and abbreviations (yyds, 666, 888, 233, 绝了, 太牛了, 内卷, 躺平), and particles (吧, 呗, 嘛, 啦). Use simplified characters.";
+LANGS.ru.col="Use natural spoken Russian as in films and chats: colloquial forms (щас, чё, ваще, норм, прикольно, ага, угу, ну), abbreviations (спс, пжлст, мб, хз, имхо, кст) and everyday slang. Use ты with friends and вы with strangers and mark the register; flag vulgar words as vulgar.";
+LANGS.ar.col="Use spoken Egyptian Arabic as heard in Egyptian films and daily life (not Modern Standard Arabic), with common chat shortcuts and everyday expressions.";
+const COL_GEN="Teach and speak the way people actually talk in everyday life, movies, series and chats \u2014 NOT textbook or formal book language. Give the casual form first; in the Arabic notes also give the full or standard form and when it is appropriate. Clearly flag rude or vulgar words. Keep every other instruction above (including JSON-only output and field names) unchanged.";
+const styleCol=()=>prefsGet().style!=="formal";
+function colWrap(q){return (LG.id!=="egy"&&LG.col&&styleCol())?q+"\n\nSTYLE (very important): "+LG.col+" "+COL_GEN:q;}
+
+/* ===== شاشة العامية ===== */
+const SL0={"en":["thx u|thank you|شكراً (اختصار شات)|thx u so much!|شكراً جزيلاً!|شات وأصدقاء","gonna|going to|هـ.. (سوف) في الكلام|I'm gonna be late.|هتأخر.|كلام يومي","wanna|want to|أريد أن|Do you wanna come?|تحب تيجي؟|كلام يومي","gotta|have got to|لازم / يجب|I gotta go.|لازم أمشي.|كلام يومي","idk|I don't know|مش عارف|idk, ask him.|مش عارف، اسأله.|شات","brb|be right back|راجع حالاً|brb, grabbing a coffee|راجع حالاً، هجيب قهوة|شات","ikr|I know, right?|عارف! صح؟ (موافقة بحماس)|ikr?! so annoying|عارف؟! مزعج جداً|شات","lemme|let me|سيبني / دعني|Lemme see.|سيبني أشوف.|كلام يومي","np|no problem|ولا يهمك|ty! — np|شكراً! — ولا يهمك|شات"],"es":["xq|porque / por qué|لأن / ليه|¿xq no vienes?|ليه مش جاي؟|شات","tb|también|كمان|yo tb|أنا كمان|شات","q tal|¿qué tal?|إزيك؟|Hola, ¿q tal?|أهلاً، إزيك؟|شات","pa'|para|لـ / عشان|Es pa' ti.|ده ليك.|كلام شفهي","vale|de acuerdo (إسبانيا)|تمام / موافق|Vale, nos vemos.|تمام، نتقابل.|إسبانيا","tío / tía|amigo / amiga (إسبانيا)|يا صاحبي|¡Tío, qué fuerte!|يا صاحبي، ده صعب!|عامي، إسبانيا","mola|me gusta (إسبانيا)|حلو / عجبني|¡Qué mola!|ده حلو!|عامي، إسبانيا","ni de coña|de ninguna manera|مستحيل|¡Ni de coña voy!|مستحيل أروح!|عامي قوي","qué fuerte|¡qué increíble!|ده صعب! (تعجب)|¡Qué fuerte!|ده صعب!|عامي"],"fr":["slt|salut|سلام|slt, ça va ?|سلام، إزيك؟|شات","mdr|mort de rire|هموت من الضحك (lol)|mdr trop drôle|هموت من الضحك، مضحك قوي|شات","bcp|beaucoup|كتير|merci bcp|شكراً كتير|شات","tkt|t'inquiète|ما تقلقش|tkt, c'est bon|ما تقلقش، تمام|شات","jsp|je ne sais pas|مش عارف|jsp trop|مش عارف خالص|شات","j'sais pas|je ne sais pas|مش عارف|J'sais pas, moi.|مش عارف أنا.|كلام شفهي","y'a|il y a|في / موجود|Y'a quelqu'un ?|في حد؟|كلام شفهي","ouais|oui|أيوه|Ouais, grave.|أيوه، فعلاً.|كلام شفهي","c'est ouf|c'est fou|ده جنان (verlan)|Ce film, c'est ouf !|الفيلم ده جنان!|شباب","kiffer|aimer beaucoup|يموت في|Je kiffe cette chanson.|بموت في الأغنية دي.|عامي"],"de":["hab's|habe es|عندي ده|Hab's!|معايا!|كلام شفهي","gibt's|gibt es|في / موجود|Was gibt's?|في إيه؟|كلام شفهي","nö|nein|لأ|Nö, keine Lust.|لأ، مش عايز.|عامي","nich|nicht|مش|Ich weiß nich.|مش عارف.|كلام شفهي","nix|nichts|ولا حاجة|Gar nix.|ولا حاجة خالص.|عامي","krass|extrem / unglaublich|ده صادم أو جامد (حسب السياق)|Das ist krass!|ده صادم!|شباب","Alter|Mann / Kumpel|يا عم / يا صاحبي|Alter, echt jetzt?|يا عم، بجد؟|عامي","lg|liebe Grüße|تحياتي|lg Anna|تحياتي، آنا|شات","kp|keine Ahnung|معرفش|kp, frag ihn|معرفش، اسأله|شات"],"ko":["ㅋㅋ|(صوت ضحك)|ههه|ㅋㅋ 웃기다|ههه مضحك|شات","ㅇㅇ|응응|أيوه|ㅇㅇ 알겠어|آه فهمت|شات، للأصدقاء","ㄱㅅ|감사|شكراً|ㄱㅅ!|شكراً!|شات","ㅇㅋ|오케이|تمام|ㅇㅋ 내일 봐|تمام، أشوفك بكرة|شات","ㅈㅅ|죄송|آسف|ㅈㅅ 늦었어|آسف اتأخرت|شات","대박|(와, 대단하다)|يا نهار! / رائع|대박! 진짜?|يا نهار! بجد؟|عامي","헐|(놀람)|يا خبر! (دهشة)|헐, 뭐야 이게|يا خبر، إيه ده؟|عامي","몰라|모르겠어|مش عارف|몰라, 나한테 묻지 마|مش عارف، ماتسألنيش|عامي","진짜?|정말?|بجد؟|진짜? 언제?|بجد؟ إمتى؟|كلام يومي"],"ja":["ありがと|ありがとう|شكراً (مختصر)|ありがと〜|شكراً|للأصدقاء","マジ？|本当？|بجد؟|マジ？やばっ|بجد؟ ياه!|عامي","やばい|(すごい / まずい)|يا نهار! (للأحسن أو الأسوأ)|これ、やばくない？|ده جامد، مش كده؟|عامي","めっちゃ|とても|قوي / جداً|めっちゃおいしい|جميل جداً|عامي (كانساي)","〜じゃん|〜じゃないか|مش كده؟ (تأكيد)|いいじゃん|حلو، مش كده؟|عامي","りょ|了解|تمام / حاضر|りょ！|حاضر!|شات","あざす|ありがとうございます|شكراً (اختصار شباب)|あざす！|شكراً!|غير رسمي جداً","ウケる|面白い|ده يضحك|それウケる|ده يضحك|عامي","おつ|お疲れ様|تسلم (تحية عمل)|おつ〜|تسلم|شات"],"zh":["谢啦|谢谢啦|شكراً (ودية)|谢啦！|شكراً!|كلام يومي","666|(很厉害)|رهيب! (6 = سلس)|你太强了，666|أنت رهيب|شات","888|拜拜|باي|晚安，888|تصبح على خير، باي|شات","yyds|永远的神|أسطورة للأبد|他真是yyds|هو أسطورة|شباب، شات","啥|什么|إيه؟|你说啥？|بتقول إيه؟|كلام شفهي","咋|怎么|إزاي / ليه|咋回事？|إيه اللي حصل؟|كلام شفهي","绝了|(太棒了)|خرافي!|这首歌绝了|الأغنية دي خرافية|عامي","哈哈|(笑)|ههه|哈哈，太好笑了|ههه مضحك جداً|شات","不是吧|不会吧|مش معقول؟|不是吧？真的假的？|مش معقول؟ بجد؟|عامي"],"ru":["спс|спасибо|شكراً|спс большое|شكراً جزيلاً|شات","пжлст|пожалуйста|من فضلك / عفواً|пжлст, помоги|من فضلك ساعدني|شات","щас|сейчас|دلوقتي|Щас приду.|جاي دلوقتي.|كلام شفهي","чё|что|إيه؟|Чё делаешь?|بتعمل إيه؟|عامي","ваще|вообще|أصلاً / خالص|Ваще не понял.|ما فهمتش خالص.|عامي","норм|нормально|تمام / عادي|Всё норм.|كله تمام.|عامي","хз|не знаю|معرفش|хз, спроси его|معرفش، اسأله|شات","мб|может быть|يمكن|мб завтра|يمكن بكرة|شات","прикольно|здорово / интересно|حلو / ممتع|Это прикольно!|ده حلو!|عامي"]};
+let slMode="chat";const slSeen={};
+const slRow=x=>{const r=dRow({t:x.ko||x.t,ar:x.ar,ex:x.ex,exar:x.exar},true);if(x.full||x.reg)r.appendChild(el("div","sub",(x.full?"📝 الأصل: "+x.full:"")+(x.full&&x.reg?" · ":"")+(x.reg?"🏷️ "+x.reg:"")));return r;};
+function slStatic(){return ((SL0[LG.id]||[]).map(l=>{const p=l.split("|");return {ko:p[0],full:p[1],ar:p[2],ex:p[3],exar:p[4],reg:p[5]};}));}
+async function slGen(out){
+  if(!ask){toast("المزيد بالذكاء الاصطناعي يحتاج ربط الخادم.");return;}if(dBusy)return;dBusy=true;
+  const note=el("div","sub","جاري التوليد...");out.appendChild(note);
+  const seen=(slSeen[LG.id+slMode]=slSeen[LG.id+slMode]||[]);
+  const T={chat:"very common abbreviations, shortened forms and text-speak that native Korean speakers really use in chats and everyday talk (never textbook forms)",film:"typical lines and expressions heard in Korean movies, TV series and real everyday conversations (never textbook sentences); in ex give a short mini-dialogue line that shows the situation",slang:"current slang words and youth expressions that native Korean speakers really use (never textbook words)"}[slMode];
+  try{
+    const a=parseJSON((await ask(`List 10 ${T}. Do not repeat these: ${JSON.stringify(seen.slice(-30))}. Return ONLY valid JSON, no markdown: {"items":[{"ko":"the casual or short Korean form","full":"the full standard form (empty if none)","ar":"meaning in Arabic","ex":"short natural example sentence in Korean","exar":"Arabic translation of the example","reg":"short Arabic note: with whom it is OK, and whether it is rude or vulgar"}]}`,{cache:false})).text);
+    note.remove();const items=(a.items||[]).filter(x=>x&&x.ko);items.forEach(x=>{seen.push(x.ko);out.appendChild(slRow(x));});S.xp+=1;touchDay();stats();saveProgress();
+  }catch(e){note.textContent=e&&e.code==="network"?"لا يوجد اتصال بالإنترنت.":"تعذّر التوليد، أعد المحاولة.";}
+  finally{dBusy=false;}
+}
+function renderSlang(){
+  const b=$("s-slang");b.innerHTML="";b.appendChild(el("h3","","🗣️ العامية — كلام الناس الحقيقي"));
+  if(LG.id==="egy"){b.appendChild(el("div","card","اللغة المصرية القديمة ليس لها عامية حديثة نتعلمها."));return;}
+  b.appendChild(el("div","sub","كيف يتكلم أهل اللغة فعلاً في الشات والأفلام والشارع، مش كلام الكتب."));
+  const seg=el("div","seg");[["chat","📱 اختصارات الشات"],["film","🎬 كلام الأفلام"],["slang","🔥 تعبيرات الشباب"]].forEach(([m,t])=>{const x=el("button",slMode===m?"on":"",t);x.onclick=()=>{slMode=m;renderSlang();};seg.appendChild(x);});b.appendChild(seg);
+  const out=el("div","");b.appendChild(out);
+  if(slMode==="chat"){const st=slStatic();if(st.length){const c=el("div","card");st.forEach(x=>c.appendChild(slRow(x)));out.appendChild(c);}}
+  const more=el("button","btn block","✨ المزيد بالذكاء الاصطناعي");const box=el("div","");more.onclick=()=>slGen(box);b.appendChild(more);b.appendChild(box);
+  if(!styleCol())b.appendChild(el("div","sub","⚠️ أسلوب الكلام في الإعدادات مضبوط على «رسمي». الجمل المولّدة ستكون عامية هنا على أي حال."));
+}
 function renderDict(){
   const b=$("s-dict"); b.innerHTML="";
   b.appendChild(el("h3","","📘 القاموس"));
@@ -1882,22 +1935,24 @@ LANGS.de={id:"de",name:"Deutsch",ar:"الألمانية",flag:"🇩🇪",tutor:"
  prac:n=>({ko:"Hallo! Heute sprechen wir über „"+n+"“. Bereit?",ar:"مرحباً! هل نتحدث اليوم عن «"+n+"»؟ هل أنت مستعد؟"}),
  SC:[{"e": "👋", "n": "تعارف", "ctx": "introducing themselves", "ko": "Hallo! Ich heiße Hans. Freut mich. Und wie heißen Sie?", "ar": "مرحباً! اسمي هانس. تشرفت بمعرفتك. وأنت، ما اسمك؟"}, {"e": "🍽️", "n": "مطعم", "ctx": "ordering food at a restaurant", "ko": "Guten Abend! Einen Tisch für wie viele Personen?", "ar": "مساء الخير! طاولة لكم شخص؟"}, {"e": "✈️", "n": "مطار", "ctx": "passport control and customs at an airport", "ko": "Guten Tag. Ihren Reisepass, bitte.", "ar": "مرحباً. جواز سفرك من فضلك."}, {"e": "💼", "n": "العمل", "ctx": "a morning chat with a coworker about the workday", "ko": "Guten Morgen! Wie läuft dein Arbeitstag?", "ar": "صباح الخير! كيف يسير يوم عملك؟"}, {"e": "🛍️", "n": "تسوّق", "ctx": "shopping for clothes in a store", "ko": "Willkommen! Was suchen Sie heute?", "ar": "أهلاً بك! عمّ تبحث اليوم؟"}, {"e": "☕", "n": "صديق", "ctx": "catching up with a close friend", "ko": "Lange nicht gesehen! Wie geht's dir?", "ar": "مضى وقت طويل! كيف حالك؟"}],PH:[["🆘 عندما لا تفهم", [["Einen Moment, bitte.", "لحظة من فضلك."], ["Können Sie das bitte wiederholen?", "هل يمكنك الإعادة من فضلك؟"], ["Sprechen Sie bitte langsamer.", "تكلّم ببطء أكثر من فضلك."], ["Ich habe das nicht gut verstanden.", "لم أسمع جيداً."], ["Was bedeutet das?", "ماذا يعني هذا؟"], ["Ich verstehe nicht.", "لا أفهم."], ["Ich habe verstanden.", "فهمت."], ["Können Sie das einfacher erklären?", "هل تشرحها بكلمات أبسط؟"], ["Wie sagt man das auf Deutsch?", "كيف تُقال هذه بالألمانية؟"], ["Können Sie das aufschreiben?", "هل يمكنك كتابتها؟"], ["Spreche ich das richtig aus?", "هل أنطقها صحيحاً؟"], ["Bitte korrigieren Sie mich.", "صحّح لي إذا أخطأت."]]], ["👋 عرّف بنفسك", [["Freut mich.", "تشرفت بمعرفتك."], ["Ich heiße ○○.", "اسمي ○○."], ["Ich komme aus Ägypten.", "أنا من مصر (غيّر البلد)."], ["Ich lerne Deutsch.", "أنا أتعلم الألمانية."], ["Ich spreche ein bisschen Deutsch.", "أتكلم القليل من الألمانية."], ["Ich mag die deutsche Kultur sehr.", "أحب الثقافة الألمانية كثيراً."], ["Üben wir zusammen?", "هل نتمرّن معاً؟"]]], ["💬 ردود سريعة", [["Ja, natürlich.", "نعم، بالتأكيد."], ["Nein, danke.", "لا، شكراً."], ["Wirklich?", "حقاً؟"], ["Ich verstehe.", "فهمت."], ["Ich auch.", "وأنا أيضاً."], ["Ich bin nicht sicher.", "لست متأكداً."], ["Vielen Dank.", "شكراً جزيلاً."], ["Entschuldigung.", "عفواً / آسف."], ["Können Sie mir helfen?", "هل يمكنك مساعدتي؟"]]]],SEJ:{"1": ["Artikel der, die, das", "Verben sein und haben", "Präsens regelmäßiger Verben", "Nominativ und Akkusativ", "Negation mit nicht und kein", "W-Fragen und Ja/Nein-Fragen"], "2": ["Perfekt", "Dativ und Präpositionen", "Modalverben", "Trennbare Verben", "Possessivartikel", "Komparativ und Superlativ"], "3": ["Präteritum", "Nebensätze mit weil und dass", "Wechselpräpositionen", "Reflexive Verben", "Futur I", "Adjektivdeklination"], "4": ["Konjunktiv II", "Relativsätze", "Passiv Präsens", "Infinitiv mit zu", "Genitiv", "Konnektoren (obwohl, damit)"], "5": ["Plusquamperfekt", "Passiv Perfekt und Präteritum", "Indirekte Rede (Konjunktiv I)", "Partizipialattribute", "Nominalisierung", "Futur II"], "6": ["Funktionsverbgefüge", "Stilregister und Idiome", "Komplexe Satzgefüge", "Textkohäsion", "Fachsprache", "Modalpartikeln"]},TOPICS:PTOP("\ud83d\udd24|\u0627\u0644\u062d\u0631\u0648\u0641 \u0648\u0627\u0644\u0646\u0637\u0642|German alphabet, special letters and pronunciation;\ud83e\udde9|\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u062a\u0639\u0631\u064a\u0641|articles and noun gender;\ud83e\udde9|\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0627\u0644\u0625\u0639\u0631\u0627\u0628\u064a\u0629|nominative accusative dative genitive;\ud83e\udde9|\u0627\u0644\u0645\u0636\u0627\u0631\u0639|present tense verbs;\ud83e\udde9|\u0627\u0644\u0645\u0627\u0636\u064a Perfekt|Perfekt and Pr\u00e4teritum;\ud83e\udde9|\u0627\u0644\u0623\u0641\u0639\u0627\u0644 \u0627\u0644\u0645\u0633\u0627\u0639\u062f\u0629|modal verbs;\ud83e\udde9|\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u062c\u0645\u0644\u0629|word order and verb position;\ud83e\udde9|\u0627\u0644\u062c\u0645\u0644 \u0627\u0644\u0641\u0631\u0639\u064a\u0629|subordinate clauses;\ud83e\udde9|\u062a\u0635\u0631\u064a\u0641 \u0627\u0644\u0635\u0641\u0627\u062a|adjective declension;\ud83d\udd22|\u0627\u0644\u0623\u0631\u0642\u0627\u0645|numbers and counting;\ud83d\udc4b|\u0627\u0644\u062a\u062d\u064a\u0627\u062a|greetings and introductions;\ud83d\udde3\ufe0f|\u0627\u0644\u0639\u0627\u0645\u064a\u0629|colloquial speech and slang;\u23f0|\u0627\u0644\u0648\u0642\u062a \u0648\u0627\u0644\u062a\u0648\u0627\u0631\u064a\u062e|time, days and dates;\ud83e\udd68|\u0627\u0644\u0637\u0639\u0627\u0645|food and restaurant;\ud83d\ude87|\u0627\u0644\u0645\u0648\u0627\u0635\u0644\u0627\u062a|transport;\u2708\ufe0f|\u0627\u0644\u0633\u0641\u0631|travel;\ud83c\udfe8|\u0627\u0644\u0641\u0646\u062f\u0642|hotel;\ud83d\udecd\ufe0f|\u0627\u0644\u062a\u0633\u0648\u0651\u0642|shopping;\ud83d\udcbc|\u0627\u0644\u0639\u0645\u0644|work and office;\ud83c\udfe5|\u0627\u0644\u0635\u062d\u0629|health and hospital;\ud83c\udf26\ufe0f|\u0627\u0644\u0637\u0642\u0633|weather and seasons;\ud83d\udcde|\u0627\u0644\u0647\u0627\u062a\u0641|phone calls;\u2764\ufe0f|\u0627\u0644\u0645\u0634\u0627\u0639\u0631|emotions and feelings;\ud83c\udfad|\u0627\u0644\u062b\u0642\u0627\u0641\u0629|German culture and traditions;\ud83d\udce7|\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0631\u0633\u0645\u064a\u0629|formal emails;\ud83d\ude4f|\u0627\u0644\u0645\u062c\u0627\u0645\u0644\u0629|polite requests and thanks")};
 LANGS.es.chars="áéíóúüñ¿¡";
+LANGS.fr.col="Use spoken French as in films and text messages: elision and dropped words (j'sais pas, t'as, y'a, chuis, je sais pas), texto (slt, mdr, ptdr, bcp, tkt, jsp, dsl, cv), verlan (meuf, ouf, relou, chelou) and slang (kiffer, bouffer, mec, truc, ouais, bah, nan, grave).";
+LANGS.de.col="Use colloquial German as spoken in films and chats: contractions (hab's, gibt's, wie geht's, nich, nix, nö, jo, ne?), fillers (also, halt, ja, mal, eigentlich), slang (krass, geil, Alter, Digga, mega, Bock haben, Hä?) and chat abbreviations (lg, mfg, kp, vlt, hdl).";
 const NOK=new Set([...ARP.flat(),...ARSC.map(x=>x.ko)]);
 (function(){
   if(typeof Node==="undefined") return;
   const wrap=(C,n)=>{const d=Object.getOwnPropertyDescriptor(C.prototype,n); if(d&&d.set) Object.defineProperty(C.prototype,n,{get:d.get,set(v){d.set.call(this,typeof v==="string"?T(v):v);},configurable:true});};
   wrap(Node,"textContent"); wrap(Element,"innerHTML"); const ctn=document.createTextNode.bind(document); document.createTextNode=s=>ctn(typeof s==="string"?T(s):s); wrap(HTMLElement,"title"); wrap(HTMLInputElement,"placeholder"); wrap(HTMLTextAreaElement,"placeholder");
 })();
-function uiKeys(){
+function uiKeys(domOnly){
   const src=[...document.scripts].map(x=>x.textContent).join("\n"), set=new Set(), has=/[\u0600-\u06FF]/;
   const RUN=/[\u0600-\u06FF][\u0600-\u06FF\s\w\uAC00-\uD7AF.,:!?()\/'«»\-–—…·،؟\u200f]*/g;
   const add=s=>(String(s||"").match(RUN)||[]).forEach(p=>{p=p.trim();if((p.match(/[\u0600-\u06FF]/g)||[]).length>=3&&p.length<160)set.add(p);});
   const addL=s=>{s=String(s||"").trim();if(s&&s.length<160)set.add(s);};
-  add(src);
+  if(!domOnly)add(src);
   const w=document.createTreeWalker($("app"),4); let n; while((n=w.nextNode())) add(n._o!==undefined?n._o:n.nodeValue);
   document.querySelectorAll("[placeholder],[title]").forEach(e=>{add(e.dataset.po);add(e.dataset.pt);add(e.getAttribute("placeholder"));add(e.getAttribute("title"));});
-  Object.values(LANGS).forEach(L=>{add(L.ar);add(L.tutor);add(L.sub);(L.map||[]).forEach(p=>add(p[1]));});
-  const A=LANGS.ar; ENP.flat().forEach(addL); A.SC.forEach(x=>{addL(x.n);addL(x.ar);}); Object.values(A.SEJ).flat().forEach(addL); A.TOPICS.forEach(t=>addL(t.n));
+  if(!domOnly){Object.values(LANGS).forEach(L=>{add(L.ar);add(L.tutor);add(L.sub);(L.map||[]).forEach(p=>add(p[1]));});
+  const A=LANGS.ar; ENP.flat().forEach(addL); A.SC.forEach(x=>{addL(x.n);addL(x.ar);}); Object.values(A.SEJ).flat().forEach(addL); A.TOPICS.forEach(t=>addL(t.n));}
   if(LG.id==="ar") NOK.forEach(k=>set.delete(k));
   if(LG.map&&LG.map.length) [...set].forEach(k=>{let m=k;for(const [a,b] of LG.map)m=m.split(a).join(b);if(m!==k)set.add(m);});
   return [...set];
@@ -1905,43 +1960,76 @@ function uiKeys(){
 var TRIED=new Set(),PEND=new Set(),PT=0,LOADING=false;
 const AR_RUN=/[\u0600-\u06FF][\u0600-\u06FF\s\w\uAC00-\uD7AF.,:!?()\/'«»\-–—…·،؟\u200f]*/g, hasAr=/[\u0600-\u06FF]/, nAr=v=>(String(v).match(/[\u0600-\u06FF]/g)||[]).length;
 function queueTr(s){
-  if(!TRIED||NAT==="ar"||!rawAsk||LOADING) return;
+  if(!TRIED||NAT==="ar"||(!rawAsk&&!FB_ON)||LOADING) return;
   (String(s).match(AR_RUN)||[]).forEach(p=>{p=p.trim(); if(nAr(p)>=3&&p.length<160&&!TRIED.has(p)&&!DICT[p]&&!(LG.id==="ar"&&NOK.has(p)))PEND.add(p);});
   if(PEND.size&&!PT) PT=setTimeout(flushPend,900);
 }
-var TR_STOP=false;
+var TR_STOP=false,RL_UNTIL=0,FAILN={};
 const isStopErr=e=>!!e&&(e.code==="rate_limited"||e.code==="invalid_key"||/usage limit|rate.?limit|quota/i.test(String(e.message||"")));
 async function translateKeys(keys,cache,prog,onChunk){
   TR_STOP=false;
-  const ch=[]; for(let i=0;i<keys.length;i+=50) ch.push(keys.slice(i,i+50)); let done=0;
+  const ch=[]; for(let i=0;i<keys.length;i+=40) ch.push(keys.slice(i,i+40)); let done=0;
   const job=async c=>{ let todo=c;
     for(let t=0;t<2&&todo.length&&!TR_STOP;t++){ try{
       const r=await rawAsk(`Translate these UI strings of a language-learning app into ${NATEN[NAT]}. They are mostly Arabic; translate every one fully (never leave Arabic words). Keep emojis, punctuation, numbers and any Latin or Korean text unchanged. Return ONLY a JSON array of strings, same order and same length: ${JSON.stringify(todo)}`+STRICTS);
       const a=parseJSON(r.text);
       if(Array.isArray(a)&&a.length===todo.length){ const rest=[]; todo.forEach((k,j)=>{const v=String(a[j]==null?"":a[j]); if(v&&v!==k&&!nAr(v))cache[k]=v; else rest.push(k);}); todo=rest; }
-    }catch(e){ if(isStopErr(e)){TR_STOP=true;break;} } }
+    }catch(e){ if(isStopErr(e)){TR_STOP=true;RL_UNTIL=Date.now()+60000;break;} } }
     done++; if(prog)prog(done/ch.length); if(onChunk)onChunk(); };
-  for(let i=0;i<ch.length&&!TR_STOP;i+=3) await Promise.all(ch.slice(i,i+3).map(job));
+  for(let i=0;i<ch.length&&!TR_STOP;i+=2) await Promise.all(ch.slice(i,i+2).map(job));
 }
 function setDict(cache){ DICT=cache; const ks=Object.keys(cache); DK=ks.filter(k=>hasAr.test(k)).sort((a,b)=>b.length-a.length); DL={}; ks.filter(k=>!hasAr.test(k)).forEach(k=>{DL[k]=cache[k];}); }
 const saveLocal=c=>{try{localStorage.setItem("bunny_uic_"+NAT,JSON.stringify(c));}catch(e){}};
 async function saveDict(cache){ saveLocal(cache); if(db&&UID){try{await db.doc("data/users/"+UID+"/ui_"+NAT).set({d:cache});}catch(e){}} }
+var FB_ON=true,FB_CODE={ko:"ko",en:"en",es:"es",fr:"fr",de:"de",ja:"ja",zh:"zh-CN",ru:"ru"},FB_BAD=0;
+async function fbTranslate(keys,cache){
+  const tl=FB_CODE[NAT]; if(!tl||FB_BAD>=6) return;
+  const one=async k=>{
+    try{
+      const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);
+      const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl="+tl+"&dt=t&q="+encodeURIComponent(k),{signal:c.signal}); clearTimeout(tm);
+      if(!r.ok) throw new Error("http"+r.status);
+      const j=await r.json(); const v=(j[0]||[]).map(x=>x&&x[0]||"").join("").trim();
+      if(v&&v!==k&&!nAr(v)){cache[k]=v;FB_BAD=0;} 
+    }catch(e){FB_BAD++;}
+  };
+  for(let i=0;i<keys.length&&FB_BAD<6;i+=4) await Promise.all(keys.slice(i,i+4).map(one));
+}
 async function flushPend(){
-  PT=0; const need=[...PEND]; PEND=new Set(); need.forEach(k=>TRIED.add(k));
-  const cache={...DICT}, n0=Object.keys(cache).length; await translateKeys(need,cache);
+  PT=0; if(NAT==="ar"||(!rawAsk&&!FB_ON)) return;
+  const nat=NAT, need=[...PEND].slice(0,60); need.forEach(k=>{PEND.delete(k);TRIED.add(k);});
+  const cache={...DICT}, n0=Object.keys(cache).length;
+  if(rawAsk&&Date.now()>=RL_UNTIL) await translateKeys(need,cache);
+  if(NAT!==nat) return;
+  const left=need.filter(k=>!cache[k]);
+  if(left.length&&FB_ON){ await fbTranslate(left,cache); if(NAT!==nat) return; }
+  need.forEach(k=>{ if(!cache[k]){ FAILN[k]=(FAILN[k]||0)+1; if(FAILN[k]<4){TRIED.delete(k);PEND.add(k);} } });
   if(Object.keys(cache).length>n0){ setDict(cache); applyStatic(); refreshUI(); saveDict(cache); }
+  if(PEND.size&&!PT) PT=setTimeout(flushPend,FB_BAD>=6?Math.max(3000,RL_UNTIL-Date.now()+500):1200);
+}
+var RES_T=0,RES_N=0;
+function scheduleResume(){
+  if(NAT==="ar"||RES_T||RES_N>=15||!rawAsk) return; RES_N++; const nat=NAT;
+  RES_T=setTimeout(async()=>{ RES_T=0; if(NAT!==nat||LOADING) return;
+    const cache={...DICT}, need=uiKeys(true).filter(k=>!cache[k]&&!(NAT==="en"&&!hasAr.test(k))&&SX(k)==null&&CX(k)==null).sort((a,b)=>a.length-b.length);
+    if(!need.length) return; LOADING=true;
+    const fresh=()=>{ if(NAT===nat){ saveLocal(cache); setDict(cache); applyStatic(); try{refreshUI();}catch(e){} } };
+    try{ await translateKeys(need,cache,null,fresh); }catch(e){}
+    LOADING=false; if(NAT===nat){ fresh(); saveDict(cache); if(need.some(k=>!cache[k])) scheduleResume(); }
+  },50000);
 }
 async function loadDict(){
   let cache={};
   if(db&&UID){try{const sn=await db.doc("data/users/"+UID+"/ui_"+NAT).get(); if(sn.exists) cache=(sn.data()||{}).d||{};}catch(e){}}
   try{const l=JSON.parse(localStorage.getItem("bunny_uic_"+NAT)||"{}"); Object.keys(l).forEach(k=>{if(!cache[k])cache[k]=l[k];});}catch(e){}
   Object.keys(cache).forEach(k=>{if(hasAr.test(cache[k])&&NAT!=="ar")delete cache[k];});
-  const need=uiKeys().filter(k=>!cache[k]&&!(NAT==="en"&&!hasAr.test(k))).sort((a,b)=>a.length-b.length);
+  const need=uiKeys(true).filter(k=>!cache[k]&&!(NAT==="en"&&!hasAr.test(k))&&SX(k)==null&&CX(k)==null).sort((a,b)=>a.length-b.length);
   if(need.length&&rawAsk){
     LOADING=true; const ov=$("tr"); ov.classList.remove("hidden"); ov.textContent="⏳ …";
-    await translateKeys(need,cache,p=>{ov.textContent="⏳ "+Math.round(p*100)+"%";},()=>saveLocal(cache));
+    await translateKeys(need,cache,p=>{ov.textContent="⏳ "+Math.round(p*100)+"%";},()=>{saveLocal(cache);setDict(cache);applyStatic();});
     const left=need.filter(k=>!cache[k]); if(left.length&&!TR_STOP) await translateKeys(left,cache,null,()=>saveLocal(cache));
     ov.classList.add("hidden"); LOADING=false; await saveDict(cache);
+    if(need.some(k=>!cache[k])) scheduleResume();
   }
   setDict(cache);
 }
@@ -1979,9 +2067,9 @@ function swapAv(){const a=$("av"); if(AV_STD===null)AV_STD=a.innerHTML; a.innerH
 function applyLang(){
   SC=LG.SC; PH=LG.PH; SEJ=LG.SEJ; TOPICS=LG.TOPICS; S.scen=SC[0]; gLv=1;
   applyStatic();
-  document.querySelector(".logo").textContent="🐰"; document.querySelector(".tt b").textContent="Bunny Learn Language"; document.querySelector(".tt small").textContent=LG.sub;
-  swapAv(); document.body.dataset.tl=LG.id; {const hb=document.querySelector("#s-home .av-card>b"); if(hb)hb.textContent=LG.tutor;} setupAccents();
-  $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; $("s-dict").innerHTML=""; $("s-abc").innerHTML=""; $("s-prac").innerHTML=""; DS.lv=null;
+  document.querySelector(".logo").textContent="🐰"; document.querySelector(".tt b").textContent="Bunny Learn Language"; document.querySelector(".tt small").textContent=subT();
+  swapAv(); document.body.dataset.tl=LG.id; {const hb=document.querySelector("#s-home .av-card>b"); if(hb)hb.textContent=tutN(LG);} setupAccents();
+  $("amsgs").innerHTML=""; AH.length=0; $("msgs").innerHTML=""; $("hints").classList.add("hidden"); $("gout").innerHTML=""; $("s-dlg").innerHTML=""; $("s-dict").innerHTML=""; $("s-abc").innerHTML=""; $("s-prac").innerHTML=""; $("s-slang").innerHTML=""; DS.lv=null;
   syncTools(); renderHome();
 }
 let UID=null,LGID="ko";
@@ -2020,13 +2108,13 @@ function renderLang(){
     const c=el("button","card"); c.style.cssText="text-align:start;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%";
     RAW=true; const f=el("span","",L.flag); f.style.fontSize="34px"; c.appendChild(f);
     const t=el("div",""); t.appendChild(el("b","",L.name)); RAW=false;
-    t.appendChild(el("div","sub",NT(L.tutor)+(L.id===LGID?"  ✓":""))); c.appendChild(t);
+    t.appendChild(el("div","sub",tutN(L)+(L.id===LGID?"  ✓":""))); c.appendChild(t);
     c.onclick=()=>pickLang(L.id); b.appendChild(c);
   });
   const so=el("div","card","➕ لغات أخرى قريباً"); so.style.opacity=".6"; b.appendChild(so);
 }
 
-/* ===== مفتاح Groq ===== */
+/* ===== مفاتيح قديمة (لم تعد مستخدمة؛ تُمسح من المتصفح عند التشغيل) ===== */
 const KEYN="bunny_groq_key",MODELN="bunny_groq_model",VMODELN="bunny_groq_vmodel";
 /* ===== خادم الذكاء الاصطناعي (Supabase Edge Function) ===== */
 const BACKEND={url:"https://jykjgfvvzkwtoponumun.supabase.co/functions/v1/ai-proxy",anon:"sb_publishable_lt9qK6C1rfoqrkIMBjMUWA_A77-rVX_"}; // قيم عامة (publishable) وليست سرية
@@ -2067,78 +2155,13 @@ function aiCacheSet(p,r){
   while(ix.length>200){const d=ix.pop();delete MEM[d];idbDel(d);}MEM.bunny_ai_ix=JSON.stringify(ix);idbPut("bunny_ai_ix",MEM.bunny_ai_ix);
 }
 
-const DEF_MODEL="llama-3.3-70b-versatile",DEF_VMODEL="qwen/qwen3.8-27b";
-const GROQ="https://api.groq.com/openai/v1";
 const lsGet=k=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}};
 const lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);return true;}catch(e){return false;}};
 const blobURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(new Error("read failed"));r.readAsDataURL(b);});
-let _mcache=null,_mcacheT=0;
-async function listModels(){
-  if(_mcache&&Date.now()-_mcacheT<600000)return _mcache;
-  const r=await fetch(GROQ+"/models",{headers:{authorization:"Bearer "+lsGet(KEYN)}});
-  const d=await r.json(); if(!r.ok){const e=new Error((d.error&&d.error.message)||("HTTP "+r.status));e.code=(r.status===401||r.status===403)?"invalid_key":"api_error";throw e;}
-  _mcache=(d.data||[]).map(m=>m.id).filter(id=>!/whisper|tts|guard|orpheus|embed|safeguard/i.test(id)); _mcacheT=Date.now();
-  return _mcache;
-}
-async function candidateModels(vision,userModel){
-  let ids=[]; try{ids=await listModels();}catch(e){ if(e&&e.code==="invalid_key")throw e; }
-  const prefs=vision?[/llama-4-maverick/,/llama-4-scout/,/qwen.*(vl|27b)/i,/vision|vl/i]
-                    :[/llama-3\.3-70b/,/llama-4-maverick/,/gpt-oss-120b/,/qwen/i,/kimi/,/llama-4-scout/,/llama-3\.1-8b/,/gpt-oss-20b/];
-  const out=[]; if(userModel)out.push(userModel);
-  for(const re of prefs)ids.filter(i=>re.test(i)).forEach(i=>{if(!out.includes(i))out.push(i);});
-  if(!out.length)out.push(vision?DEF_VMODEL:DEF_MODEL);
-  return out.slice(0,5);
-}
-function makeApiAsk(){
-  const f=async(prompt,opts)=>{
-    opts=opts||{};
-    const imgs=opts.images||[], vis=imgs.length>0;
-    let content=String(prompt);
-    if(vis){
-      content=[{type:"text",text:String(prompt)}];
-      for(const b of imgs)content.push({type:"image_url",image_url:{url:await blobURL(b)}});
-    }
-    const userModel=lsGet(vis?VMODELN:MODELN);
-    const call=async (model,tries=0)=>{
-      let r;
-      try{
-        r=await fetch(GROQ+"/chat/completions",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+lsGet(KEYN)},
-          body:JSON.stringify({model,max_tokens:6000,temperature:0.6,messages:[{role:"user",content}]})});
-      }catch(e){const er=new Error("تعذّر الاتصال بالإنترنت أو تم حظر الطلب.");er.code="network";throw er;}
-      let d=null; try{d=await r.json();}catch(e){}
-      if(!r.ok){
-        const msg=(d&&d.error&&d.error.message)||("HTTP "+r.status);
-        if(r.status===429&&tries<2){
-          const m=msg.match(/try again in\s+(?:(\d+)m)?\s*([\d.]+)s/i), ra=parseFloat(r.headers.get("retry-after"));
-          const sec=m?(parseInt(m[1]||0)*60+parseFloat(m[2])):(ra>0?ra:(/per minute|TPM|RPM/i.test(msg)?12:0));
-          if(sec>0&&sec<=20){ await new Promise(z=>setTimeout(z,(sec+0.7)*1000)); return call(model,tries+1); }
-        }
-        const er=new Error(msg);
-        er.code=r.status===429?"rate_limited":(r.status===401||r.status===403)?"invalid_key":(r.status===404||/does not exist|model_not_found|decommission|not supported|no longer/i.test(msg))?"model_missing":"api_error";
-        throw er;
-      }
-      const ch=d&&d.choices&&d.choices[0];
-      let text=(ch&&ch.message&&ch.message.content)||"";
-      text=text.replace(/<think>[\s\S]*?<\/think>/g,"").trim();
-      try{const w=$("warn");if(w&&/Groq|مفتاح/.test(w.textContent))w.classList.add("hidden");}catch(e){}
-      return {text,truncated:!!(ch&&ch.finish_reason==="length")};
-    };
-    const models=await candidateModels(vis,userModel);
-    let lastErr=null;
-    for(const m of models){
-      try{ return await call(m); }
-      catch(e){
-        lastErr=e;
-        if(e&&(e.code==="rate_limited"||e.code==="model_missing"||(e.code==="api_error"&&/model|context|too large|request/i.test(String(e.message)))))continue;
-        throw e;
-      }
-    }
-    throw lastErr||new Error("api_error");
-  };
-  return f;
-}
-/* ===== تسجيل الصوت عبر Whisper (لما التعرف المدمج غير متاح) ===== */
-const canWhisper=()=>!!((hasBE()||lsGet(KEYN))&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+/* ===== تسجيل الصوت عبر الخادم (اختياري: يحتاج مزوّداً يدعم التفريغ الصوتي) ===== */
+window.__beSTT=false;
+async function pingBE(){try{const r=await fetch(BK().url,beReq({action:"ping"}));const d=await r.json();window.__beSTT=!!(r.ok&&d.stt);}catch(e){}}
+const canWhisper=()=>!!(hasBE()&&window.__beSTT&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 let _wr=null;
 async function whisperStart(onDone,onErr){
   try{
@@ -2151,10 +2174,7 @@ async function whisperStart(onDone,onErr){
         const blob=new Blob(chunks,{type:mr.mimeType||"audio/webm"});
         if(hasBE()){const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
           const r0=await fetch(BK().url,beReq({action:"stt",audio:b64,mime:blob.type,language:LG.dict}));const d0=await r0.json();if(!r0.ok)throw new Error(d0.detail||d0.error||r0.status);onDone((d0.text||"").trim());return;}
-        const fd=new FormData(); fd.append("file",blob,"a.webm"); fd.append("model","whisper-large-v3-turbo"); fd.append("language",LG.dict); fd.append("response_format","json");
-        const r=await fetch(GROQ+"/audio/transcriptions",{method:"POST",headers:{authorization:"Bearer "+lsGet(KEYN)},body:fd});
-        const d=await r.json(); if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
-        onDone((d.text||"").trim());
+        throw new Error("stt_unavailable");
       }catch(e){onErr(e);}
     };
     mr.start(); _wr=mr;
@@ -2162,57 +2182,30 @@ async function whisperStart(onDone,onErr){
 }
 let chatSR=null;
 const MIC_FAIL="الميكروفون غير متاح في هذا المتصفح. افتح الملف في Chrome (مش من داخل واتساب)، أو استخدم ميكروفون الكيبورد.";
-async function loadModels(){
-  const k=$("apiKey").value.trim()||lsGet(KEYN);
-  if(!k){$("setMsg").textContent="⚠️ اكتب المفتاح أولاً.";return;}
-  $("setMsg").textContent="جارٍ جلب الموديلات...";
-  try{
-    const r=await fetch(GROQ+"/models",{headers:{authorization:"Bearer "+k}});
-    const d=await r.json(); if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);
-    const ids=(d.data||[]).map(m=>m.id).filter(id=>!/whisper|tts|guard|orpheus/i.test(id)).sort();
-    $("mList").innerHTML=ids.map(id=>'<option value="'+id+'">').join("");
-    $("setMsg").textContent="✅ تم جلب "+ids.length+" موديل. اختر من القائمة بالضغط على الخانة.";
-  }catch(e){$("setMsg").textContent="⚠️ "+(e&&e.message||e);}
-}
-
-
 function renderSetBE(){
   const b=$("setBE");b.innerHTML="";b.appendChild(el("label","","☁️ خادم الذكاء الاصطناعي (يُدخل مرة واحدة)"));
   const mk=(ph,v)=>{const i=document.createElement("input");i.type="text";i.placeholder=ph;i.value=v||"";i.setAttribute("autocomplete","off");i.style.cssText="margin:4px 0";return i;};
-  const u=mk("https://xxxx.supabase.co/functions/v1/ai-proxy",BK().url),k=mk("المفتاح العام (publishable / anon)",BK().anon);
-  const msg=el("div","sub",hasBE()?"✅ الخادم مربوط، لا تحتاج مفتاح Groq.":"غير مربوط بعد. اتبع خطوات ملف SETUP.md.");
+  const u=mk("https://xxxx.supabase.co/functions/v1/ai-proxy",BK().url),k=mk(ST("المفتاح العام (publishable / anon)"),BK().anon);
+  const msg=el("div","sub",hasBE()?"✅ الخادم مربوط.":"غير مربوط بعد. اتبع خطوات ملف SETUP.md.");
   const row=el("div","chips"),sv=el("button","chip2","💾 حفظ"),ts=el("button","chip2","🔌 اختبار الاتصال");
-  sv.onclick=()=>{const had=hasBE();lsSet("bunny_be_url",u.value.trim());lsSet("bunny_be_anon",k.value.trim());const w=$("warn");if(w)w.classList.add("hidden");msg.textContent="✅ تم الحفظ";if(!had&&hasBE())setTimeout(()=>location.reload(),600);};
-  ts.onclick=async()=>{const url=u.value.trim(),an=k.value.trim();if(!url||!an){msg.textContent="⚠️ أدخل الرابط والمفتاح أولاً";return;}msg.textContent="جارٍ الاختبار...";
+  sv.onclick=()=>{const had=hasBE();lsSet("bunny_be_url",u.value.trim());lsSet("bunny_be_anon",k.value.trim());const w=$("warn");if(w)w.classList.add("hidden");msg.textContent=ST("✅ تم الحفظ");if(!had&&hasBE())setTimeout(()=>location.reload(),600);};
+  ts.onclick=async()=>{const url=u.value.trim(),an=k.value.trim();if(!url||!an){msg.textContent=ST("⚠️ أدخل الرابط والمفتاح أولاً");return;}msg.textContent=ST("جارٍ الاختبار...");
     try{const r=await fetch(url,beReq({action:"ping"},an));const d=await r.json().catch(()=>({}));
-      const why=r.status===401?"المفتاح العام غير مقبول عند البوابة: عطّل Verify JWT للدالة (انظر SETUP.md)":r.status===404?"الدالة غير موجودة: تأكد أن اسمها ai-proxy وأنها منشورة":r.status===403?"المفتاح غير مسموح (APP_KEYS)":(d.detail||d.error||d.message||r.status);
-      msg.textContent=r.ok&&d.ok?"✅ الاتصال سليم (المزوّد: "+d.provider+")":"⚠️ فشل الاتصال ("+r.status+"): "+why;}
+      const why=r.status===401?ST("المفتاح العام غير مقبول عند البوابة: عطّل Verify JWT للدالة (انظر SETUP.md)"):r.status===404?ST("الدالة غير موجودة: تأكد أن اسمها ai-proxy وأنها منشورة"):r.status===403?ST("المفتاح غير مسموح (APP_KEYS)"):(d.detail||d.error||d.message||r.status);
+      msg.textContent=r.ok&&d.ok?ST("✅ الاتصال سليم (المزوّد: ")+d.provider+")":ST("⚠️ فشل الاتصال (")+r.status+"): "+why;}
     catch(e){let reach=false;try{await fetch(url,{method:"POST",mode:"no-cors",body:"{}"});reach=true;}catch(e2){}
-      msg.textContent=reach?"⚠️ العنوان موجود لكن Supabase ردّ بدون CORS. غالباً: الدالة غير منشورة باسم ai-proxy، أو Verify JWT ما زال مفعّلاً. افتح رابط الدالة في المتصفح لترى الرد (انظر SETUP.md).":"⚠️ لا يمكن الوصول لعنوان المشروع: تحقق من الرابط ومن الإنترنت.";}};
+      msg.textContent=ST(reach?"⚠️ العنوان موجود لكن Supabase ردّ بدون CORS. غالباً: الدالة غير منشورة باسم ai-proxy، أو Verify JWT ما زال مفعّلاً. افتح رابط الدالة في المتصفح لترى الرد (انظر SETUP.md).":"⚠️ لا يمكن الوصول لعنوان المشروع: تحقق من الرابط ومن الإنترنت.");}};
   row.appendChild(sv);row.appendChild(ts);b.appendChild(u);b.appendChild(k);b.appendChild(row);b.appendChild(msg);
-  b.appendChild(el("div","sub","مفتاح Groq اليدوي في آخر الصفحة اختياري ولا يلزم عند ربط الخادم."));
 }
 function openSettings(){
+  {const h=document.querySelector("#setBox h3");if(h)h.textContent=ST("⚙️ الإعدادات");$("setOut").textContent=ST("🚪 تسجيل الخروج");$("setClose").textContent=ST("إغلاق");}
   $("who").textContent="👤 "+ACCT; setDraft=null; setAdd=false; renderSetBE(); renderSetLangs(); renderSetExtra();
-  $("apiKey").value=lsGet(KEYN);$("apiModel").value=lsGet(MODELN);$("apiVModel").value=lsGet(VMODELN);$("setMsg").textContent="";
   $("setBg").classList.remove("hidden");
 }
 $("gear").onclick=openSettings;
 $("setClose").onclick=()=>$("setBg").classList.add("hidden");
 $("setBg").onclick=e=>{if(e.target===$("setBg"))$("setBg").classList.add("hidden");};
-$("setModels").onclick=loadModels;
 $("setOut").onclick=()=>{lsSet(SESS,"");location.reload();};
-$("setSave").onclick=()=>{
-  const k=$("apiKey").value.trim();
-  if(k&&!/^gsk_/.test(k)){$("setMsg").textContent="⚠️ مفتاح Groq لازم يبدأ بـ gsk_";return;}
-  const had=!!lsGet(KEYN);
-  const ok=lsSet(KEYN,k)&&lsSet(MODELN,$("apiModel").value.trim())&&lsSet(VMODELN,$("apiVModel").value.trim());
-  const reload=ok&&!had&&!!k;
-  if(ok){const w=$("warn");if(w)w.classList.add("hidden");limitUntil=0;}
-  $("setMsg").textContent=ok?(reload?"✅ تم الحفظ، جارٍ إعادة التحميل...":"✅ تم حفظ إعدادات Groq."):"⚠️ المتصفح لا يسمح بالحفظ هنا.";
-  if(reload)setTimeout(()=>location.reload(),500);
-};
-$("setDel").onclick=()=>{lsSet(KEYN,"");lsSet(MODELN,"");lsSet(VMODELN,"");$("apiKey").value="";$("apiModel").value="";$("apiVModel").value="";$("setMsg").textContent="تم حذف المفتاح.";setTimeout(()=>location.reload(),500);};
 /* ===== حسابات الدخول (تُحفظ على الجهاز، وتدخل تلقائياً) ===== */
 const SESS="bunny_session",ACCTS="bunny_accts",UIK="bunny_ui";
 let ACCT="";
@@ -2303,12 +2296,13 @@ function localDb(){
 async function init(){
   await idbInit();
   ask=null;
-  if(hasBE()){ ask=makeBackendAsk(); } else if(lsGet(KEYN)){ ask=makeApiAsk(); }
+  lsSet(KEYN,"");lsSet(MODELN,"");lsSet(VMODELN,"");
+  if(hasBE()){ ask=makeBackendAsk(); pingBE(); }
   if(ask){
     rawAsk=ask; askRaw=ask; STRICTS="\n\nJSON rules: output strictly valid JSON only. Never use the double-quote character inside text values (use « » instead). No raw line breaks inside strings (use \\n).";
     const fix=p=>{
       p=p.replace(/Sejong Institute textbooks \(세종한국어\)/g,"@@B1@@").replace(/Sejong Korean \(세종한국어\)|Sejong Korean/g,"@@B2@@").replace(/Arabic/g,"@@N@@").replace(/Korean/g,"@@T@@").replace(/Hangul/g,"@@H@@").replace(/Minji/g,"@@M@@").replace(/\s*\(해요체\)/g,LG.id==="ko"?" (해요체)":"");
-      return (q=>{q=LG.id==="ja"?q+JA_NOTE:LG.id==="ru"?q+RU_NOTE:LG.id==="zh"?q+ZH_NOTE:LG.id==="egy"?q+EGY_NOTE:q;return LG.id==="ko"?q:q+"\n\nIMPORTANT: every field that holds target-language text (such as \"tgt\" and \"title_tgt\") must be written ONLY in "+LG.en+", the language being taught. Never write Korean or Hangul anywhere unless the target language itself is Korean.";})((LG.id==="ko"?p:p.replace(/K-pop/g,"pop music").replace(/K-drama/g,"TV drama")).replace(/@@B1@@/g,LG.book).replace(/@@B2@@/g,LG.id==="ko"?"Sejong Korean":LG.book).replace(/@@N@@/g,NATEN[NAT]).replace(/@@T@@/g,LG.en).replace(/@@H@@/g,LG.id==="ko"?"Hangul":LG.en).replace(/@@M@@/g,LG.tutorEn));
+      return (q=>{q=colWrap(q);q=LG.id==="ja"?q+JA_NOTE:LG.id==="ru"?q+RU_NOTE:LG.id==="zh"?q+ZH_NOTE:LG.id==="egy"?q+EGY_NOTE:q;return LG.id==="ko"?q:q+"\n\nIMPORTANT: every field that holds target-language text (such as \"tgt\" and \"title_tgt\") must be written ONLY in "+LG.en+", the language being taught. Never write Korean or Hangul anywhere unless the target language itself is Korean.";})((LG.id==="ko"?p:p.replace(/K-pop/g,"pop music").replace(/K-drama/g,"TV drama")).replace(/@@B1@@/g,(styleCol()&&LG.id!=="egy")?"real everyday spoken usage (films, series, chats and street talk)":LG.book).replace(/@@B2@@/g,LG.id==="ko"?"Sejong Korean":LG.book).replace(/@@N@@/g,NATEN[NAT]).replace(/@@T@@/g,LG.en).replace(/@@H@@/g,LG.id==="ko"?"Hangul":LG.en).replace(/@@M@@/g,LG.tutorEn));
     };
     let limitUntil=0;
     const isLimit=e=>{const m=String((e&&e.message)||e||"");return (e&&e.code)==="rate_limited"||/usage limit|rate.?limit|quota/i.test(m);};
